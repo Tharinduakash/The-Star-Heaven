@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/*
+ * The Star Heaven — galaxy palette, taken from the salon's storefront:
+ * deep space black, violet / magenta nebula clouds and gold line-art.
+ */
+@theme {
+  /* surfaces, darkest → lightest */
+  --color-void: #05040e;
+  --color-space: #0a0819;
+  --color-cosmos: #141032;
+  --color-nebula: #2b1f63;
+
+  /* nebula light */
+  --color-violet: #7f62ff;
+  --color-orchid: #e486dc;
+
+  /* gold line-art */
+  --color-gold: #dcb76f;
+  --color-gold-light: #f2deaa;
+
+  /* text */
+  --color-starlight: #f6f2ff;
+  --color-lilac: #c9c1e8;
+  --color-haze: #9a93be;
+
+  --font-serif: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  --animate-shimmer: shimmer 6s linear infinite;
+  @keyframes shimmer {
+    from { background-position: 0% 50%; }
+    to { background-position: 200% 50%; }
+  }
+
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+  @keyframes drift {
+    from { transform: translate3d(-3%, -2%, 0) scale(1); }
+    to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+  }
+
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.82); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  body {
+    @apply bg-space font-sans text-starlight antialiased;
+    overflow-x: clip;
+  }
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+  ::selection {
+    background: var(--color-violet);
+    color: var(--color-starlight);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+@utility arch {
+  border-radius: 999px 999px 0 0;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Shimmering gold text — for the italic accent words. */
+@utility text-gold-shimmer {
+  background-image: linear-gradient(100deg, var(--color-gold) 0%, var(--color-gold-light) 22%, #fff6dc 30%, var(--color-gold-light) 38%, var(--color-gold) 60%, var(--color-orchid) 80%, var(--color-gold) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+  /* keeps descenders of italic serif from being clipped */
+  padding-bottom: 0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A soft violet + magenta cloud, like the storefront stickers. */
+@utility nebula-cloud {
+  background:
+    radial-gradient(closest-side at 35% 40%, rgb(127 98 255 / 0.55), transparent 70%),
+    radial-gradient(closest-side at 68% 62%, rgb(228 134 220 / 0.4), transparent 72%),
+    radial-gradient(closest-side at 50% 50%, rgb(43 31 99 / 0.6), transparent 80%);
+  filter: blur(40px);
+}
+
+/* Glass panel used for cards on the starfield. */
+@utility glass {
+  background: linear-gradient(160deg, rgb(43 31 99 / 0.35), rgb(20 16 50 / 0.55));
+  border: 1px solid rgb(246 242 255 / 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/*
+ * Cursor spotlight: a gold/violet glow follows the pointer across the card.
+ * --mx / --my are set by <PointerEffects/>.
+ */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-luxe);
+    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(220 183 111 / 0.16), rgb(127 98 255 / 0.08) 40%, transparent 70%);
+  }
+  &:hover::before { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-drift,
+  .animate-twinkle,
+  .text-gold-shimmer { animation: none; }
+}
+
+/* Before/after slider range input */
+.ba-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.ba-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 48px;
+  height: 100vh;
+  background: transparent;
+}
+.ba-range::-moz-range-thumb {
+  width: 48px;
+  height: 100vh;
+  background: transparent;
+  border: 0;
+}
+
+/* Native date/time controls follow the dark scheme */
+input, textarea, select { color-scheme: dark; }
