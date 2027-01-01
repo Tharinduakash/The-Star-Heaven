@@ -1,88 +1,38 @@
 "use client";
 
-import { motion, useInView, type HTMLMotionProps } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { SectionHeadingContent } from "@/content/schema";
 import { useSettings } from "./ContentContext";
+import { Reveal } from "./motion";
+
+export { ClipReveal, Depth, Reveal, Tilt, usePointer } from "./motion";
 
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 export const luxeEase = [0.22, 1, 0.36, 1] as const;
 
-/** Fade-up on scroll. */
-export function Reveal({
-  children,
-  delay = 0,
-  y = 28,
-  className,
-  as = "div",
-  ...rest
-}: { children: ReactNode; delay?: number; y?: number; className?: string; as?: "div" | "li" } & Omit<
-  HTMLMotionProps<"div">,
-  "children"
->) {
-  const anim = {
-    initial: { opacity: 0, y },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-60px" },
-    transition: { duration: 0.9, ease: luxeEase, delay },
-    className,
-  };
-  if (as === "li")
-    return (
-      <motion.li {...anim} {...(rest as HTMLMotionProps<"li">)}>
-        {children}
-      </motion.li>
-    );
-  return (
-    <motion.div {...anim} {...rest}>
-      {children}
-    </motion.div>
-  );
-}
-
-/** Image wrapper that unveils with a clip-path wipe. The unclipped outer box is
- *  what gets observed, so visibility detection never depends on the clip. */
-export function ClipReveal({
-  children,
-  className,
-  delay = 0,
-  from = "bottom",
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  from?: "bottom" | "left";
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -80px 0px" });
-  const hidden = from === "bottom" ? "inset(100% 0% 0% 0%)" : "inset(0% 100% 0% 0%)";
-  return (
-    <div ref={ref} className={className}>
-      <motion.div
-        className="relative h-full w-full"
-        initial={{ clipPath: hidden }}
-        animate={{ clipPath: inView ? "inset(0% 0% 0% 0%)" : hidden }}
-        transition={{ duration: 1.3, ease: luxeEase, delay }}
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
-}
-
 /** Section title: a quiet gold line of text, the headline, then an optional introduction. */
 export function Title({ eyebrow, h, intro }: { eyebrow?: string; h: Pick<SectionHeadingContent, "title" | "accent" | "titleEnd">; intro?: string }) {
   return (
-    <Reveal className="max-w-3xl">
-      {eyebrow && <p className="text-base text-gold">{eyebrow}</p>}
-      {(h.title || h.accent) && (
-        <h2 className="display mt-3 text-[2.7rem] text-balance text-starlight sm:text-6xl">
-          <HeadingText h={h} />
-        </h2>
+    <div className="max-w-3xl">
+      {eyebrow && (
+        <Reveal move="left">
+          <p className="text-base text-gold">{eyebrow}</p>
+        </Reveal>
       )}
-      {intro && <p className="mt-6 max-w-xl text-base leading-relaxed text-lilac sm:text-lg">{intro}</p>}
-    </Reveal>
+      {(h.title || h.accent) && (
+        <Reveal move="flip" className="mt-3 origin-bottom-left">
+          <h2 className="display text-[2.7rem] text-balance text-starlight sm:text-6xl">
+            <HeadingText h={h} />
+          </h2>
+        </Reveal>
+      )}
+      {intro && (
+        <Reveal move="left" delay={0.15} className="mt-6">
+          <p className="max-w-xl text-base leading-relaxed text-lilac sm:text-lg">{intro}</p>
+        </Reveal>
+      )}
+    </div>
   );
 }
 

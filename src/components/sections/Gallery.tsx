@@ -7,7 +7,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryItem } from "@/content/schema";
 import { useContent } from "../ContentContext";
 import { useBooking } from "../BookingContext";
-import { Button, PhotoVeil, Placeholder, Reveal, Title, cn, luxeEase, photoHover } from "../ui";
+import { Button, PhotoVeil, Placeholder, Reveal, Tilt, Title, cn, luxeEase, photoHover } from "../ui";
+
+/** Neighbouring tiles arrive in different ways. */
+const tileMoves = ["doorLeft", "flip", "zoom", "doorRight", "spin"] as const;
 
 const sizeClass: Record<GalleryItem["size"], string> = {
   tall: "row-span-2",
@@ -25,13 +28,13 @@ export function Gallery() {
   const categoryLabel = useMemo(() => Object.fromEntries(gallery.categories.map((c) => [c.id, c.label])) as Record<string, string>, [gallery.categories]);
 
   return (
-    <section id="hairstyles" className="relative py-14 sm:py-32 lg:py-36">
+    <section id="hairstyles" className="relative overflow-x-clip py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <Title eyebrow={h.eyebrow} h={h} intro={h.intro} />
           </div>
-          <Reveal delay={0.2} className="min-w-0 lg:col-span-5 lg:justify-self-end">
+          <Reveal move="right" delay={0.2} className="min-w-0 lg:col-span-5 lg:justify-self-end">
             <div role="tablist" aria-label="Filter hairstyles" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0 lg:justify-end">
               {filters.map((f) => {
                 const active = filter === f.id;
@@ -70,6 +73,8 @@ export function Gallery() {
                 transition={{ duration: 0.6, ease: luxeEase }}
                 className={cn("relative", sizeClass[item.size], item.size === "wide" && "col-span-2")}
               >
+                <Reveal move={tileMoves[i % tileMoves.length]} delay={(i % 4) * 0.06} className="h-full">
+                <Tilt className="h-full">
                 <button
                   type="button"
                   onClick={() => setLightbox(i)}
@@ -92,12 +97,14 @@ export function Gallery() {
                     </span>
                   </span>
                 </button>
+                </Tilt>
+                </Reveal>
               </motion.li>
             ))}
           </AnimatePresence>
         </motion.ul>
 
-        <Reveal className="mt-10 flex justify-center">
+        <Reveal className="mt-10 flex justify-center empty:hidden">
           <Placeholder>Stock imagery - replace with the salon&apos;s own work</Placeholder>
         </Reveal>
       </div>

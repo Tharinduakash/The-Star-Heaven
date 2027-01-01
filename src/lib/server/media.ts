@@ -133,3 +133,7 @@ async function fetchImage(id: string, width: number): Promise<Buffer | null> {
     }
   }
 }
+
+/** A JPEG copy of a stored image, for downloads. */
+export const toJpeg = (input: Buffer) =>
+  sharp(input, { limitInputPixels: MAX_PIXELS }).flatten({ background: "#ffffff" }).jpeg({ quality: 92, chromaSubsampling: "4:4:4" }).toBuffer();

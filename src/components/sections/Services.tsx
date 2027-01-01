@@ -14,7 +14,7 @@ export function Services() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="services" className="relative bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-14 sm:py-32 lg:py-36">
+    <section id="services" className="relative overflow-x-clip bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <Title eyebrow={sections.services.eyebrow} h={sections.services} intro={sections.services.intro} />
         <Placeholder className="mt-6">Prices &amp; durations are placeholders</Placeholder>
@@ -22,17 +22,17 @@ export function Services() {
         <div className="mt-12 grid gap-16 lg:mt-16 lg:grid-cols-12">
           {/* The photo follows the service under the pointer (large screens). */}
           <div className="hidden lg:col-span-5 lg:block" aria-hidden>
-            <div className="sticky top-28 aspect-[4/5] max-h-[calc(100svh-9rem)] w-full overflow-hidden rounded-lg bg-cosmos">
+            <Reveal move="doorLeft" className="sticky top-28 aspect-[4/5] max-h-[calc(100svh-9rem)] w-full overflow-hidden rounded-lg bg-cosmos">
               {services.map((s, i) => s.image && (
                 <Image key={s.id} src={s.image} alt="" fill fetchPriority={i === active ? "auto" : "low"} sizes="(max-width: 1024px) 1px, 40vw" className={cn("object-cover transition-opacity duration-700", i === active ? "opacity-100" : "opacity-0")} />
               ))}
-            </div>
+            </Reveal>
           </div>
 
-          <Reveal className="lg:col-span-7">
+          <div className="lg:col-span-7">
             <ul className="border-t border-starlight/12">
               {services.map((s, i) => (
-                <li key={s.id} className="border-b border-starlight/12">
+                <Reveal as="li" key={s.id} move={i % 2 ? "crossRight" : "right"} className="border-b border-starlight/12">
                   <button
                     type="button"
                     onClick={() => openBooking({ serviceId: s.id })}
@@ -60,10 +60,10 @@ export function Services() {
                       </span>
                     </span>
                   </button>
-                </li>
+                </Reveal>
               ))}
             </ul>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

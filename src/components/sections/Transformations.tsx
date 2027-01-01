@@ -99,12 +99,12 @@ export function Transformations({ clientReviews }: { clientReviews: PublicReview
   if (!t) return null;
 
   return (
-    <section id="transformations" className="relative bg-[linear-gradient(to_bottom,transparent,rgb(5_4_14/0.85)_10rem,rgb(5_4_14/0.85)_calc(100%-10rem),transparent)] py-14 sm:py-32 lg:py-36">
+    <section id="transformations" className="relative overflow-x-clip bg-[linear-gradient(to_bottom,transparent,rgb(5_4_14/0.85)_10rem,rgb(5_4_14/0.85)_calc(100%-10rem),transparent)] py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <Title eyebrow={h.eyebrow} h={h} intro={h.intro} />
 
         <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-7">
+          <Reveal move="doorLeft" className="lg:col-span-7">
             <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-cosmos sm:aspect-square">
               {t.layout === "side" && t.beforeImage && t.image ? <SideBySide key={t.id} t={t} /> : <Slider key={t.id} t={t} />}
             </div>
@@ -112,7 +112,7 @@ export function Transformations({ clientReviews }: { clientReviews: PublicReview
           </Reveal>
 
           <div className="flex flex-col justify-between gap-10 lg:col-span-5">
-            <div aria-live="polite">
+            <Reveal move="right" aria-live="polite">
               <p className="text-base text-gold-light">{t.category}</p>
               <h3 className="mt-2 font-serif text-4xl leading-tight text-starlight sm:text-5xl">{t.title}</h3>
               <p className="mt-5 max-w-md text-base leading-relaxed break-words text-lilac">{t.client ? `“${t.description}”` : t.description}</p>
@@ -120,12 +120,12 @@ export function Transformations({ clientReviews }: { clientReviews: PublicReview
               <Button className="mt-8" onClick={() => openBooking({ note: `Interested in a transformation like "${t.title}".` })}>
                 Book this change
               </Button>
-            </div>
+            </Reveal>
 
             {items.length > 1 && (
               <ul className="grid grid-cols-3 gap-3" aria-label="Choose a transformation">
                 {items.map((x, i) => (
-                  <li key={x.id}>
+                  <Reveal as="li" key={x.id} move="flip" delay={i * 0.1}>
                     <button type="button" aria-pressed={x === t} aria-label={x.title} onClick={() => setActive(i)} className="group block w-full text-left">
                       <span className={cn("relative block aspect-[4/5] overflow-hidden rounded-md bg-cosmos ring-1 transition duration-500", x === t ? "ring-gold" : "ring-starlight/10")}>
                         {x.image && <Image src={x.image} alt="" fill sizes="(max-width: 1024px) 30vw, 12vw" className="object-cover object-top" />}
@@ -133,7 +133,7 @@ export function Transformations({ clientReviews }: { clientReviews: PublicReview
                       </span>
                       <span className={cn("mt-2 block text-sm leading-snug transition-colors", x === t ? "text-gold-light" : "text-haze group-hover:text-starlight")}>{x.title}</span>
                     </button>
-                  </li>
+                  </Reveal>
                 ))}
               </ul>
             )}

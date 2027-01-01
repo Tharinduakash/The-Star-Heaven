@@ -7,13 +7,13 @@ import type { Settings } from "@/content/schema";
 const open = (o: string, c: string) => ({ closed: false, open: o, close: c });
 
 export const defaultSettings: Settings = {
-  showPlaceholderNotes: true,
+  showPlaceholderNotes: false,
 
   brand: {
     name: "The Star Heaven",
     tagline: "Unisex Salon",
     description:
-      "Your sanctuary to shine & unwind - a unisex salon for cuts, colour, straightening and restorative hair & scalp treatments.",
+      "Your sanctuary To shine & unwind - a unisex salon for cuts, colour, straightening and restorative hair & scalp treatments.",
     /** Logo files in /public/logo (WebP, transparent). */
     logo: "/logo/the-star-heaven-logo.webp",
     emblem: "/logo/the-star-heaven-emblem.webp",

@@ -29,12 +29,6 @@
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-marquee: marquee 40s linear infinite;
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-
   --animate-shimmer: shimmer 6s linear infinite;
   @keyframes shimmer {
     from { background-position: 0% 50%; }
@@ -127,6 +121,9 @@
   animation: var(--animate-shimmer);
   /* keeps descenders of italic serif from being clipped */
   padding-bottom: 0.06em;
+  /* the slanted last letter leans past its own box; give the gold room without moving the text */
+  padding-inline: 0.06em 0.16em;
+  margin-inline: -0.06em -0.16em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -151,8 +148,14 @@ html:has(dialog[open]) { overflow: hidden; }
   -webkit-backdrop-filter: blur(14px);
 }
 
+/* Scroll movement (components/motion.tsx): shorter distances on phones, none for visitors who prefer less motion. */
+:root { --move: 0.5; }
+@media (min-width: 40rem) {
+  :root { --move: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
+  .scroll-move { transform: none !important; opacity: 1 !important; clip-path: none !important; }
   .animate-drift,
   .animate-twinkle,
   .text-gold-shimmer { animation: none; }

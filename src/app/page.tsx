@@ -3,7 +3,7 @@ import { Booking } from "@/components/sections/Booking";
 import { Contact } from "@/components/sections/Contact";
 import { Faq } from "@/components/sections/Faq";
 import { Gallery } from "@/components/sections/Gallery";
-import { Hero, Marquee } from "@/components/sections/Hero";
+import { Hero } from "@/components/sections/Hero";
 import { Intro } from "@/components/sections/Intro";
 import { Packages } from "@/components/sections/Packages";
 import { Services } from "@/components/sections/Services";
@@ -18,7 +18,6 @@ export default async function Home() {
   return (
     <SiteShell content={content}>
       <Hero />
-      <Marquee />
       <Intro />
       <Services />
       <Gallery />

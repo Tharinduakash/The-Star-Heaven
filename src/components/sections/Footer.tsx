@@ -21,20 +21,20 @@ export function Footer() {
       {/* Final CTA */}
       <div className={cn("relative mx-auto grid max-w-[1440px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12", h.image ? "pt-14 sm:pt-32 lg:gap-6 lg:pt-16" : "py-14 sm:py-32")}>
         <div className={cn("relative z-10", h.image ? "lg:col-span-7 lg:py-24" : "lg:col-span-8")}>
-          <Reveal>
+          <Reveal move="left">
             <p className="eyebrow text-gold-light">{h.eyebrow}</p>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal move="flip" delay={0.1} className="origin-bottom-left">
             <h2 className="display mt-6 text-[2.9rem] sm:text-7xl lg:text-[6.2rem]">
               <HeadingText h={h} />
             </h2>
           </Reveal>
           {h.intro && (
-            <Reveal delay={0.15}>
+            <Reveal move="right" delay={0.15}>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-starlight/70 sm:text-lg">{h.intro}</p>
             </Reveal>
           )}
-          <Reveal delay={0.2} className="mt-10 flex flex-col gap-3 min-[430px]:flex-row">
+          <Reveal move="zoom" delay={0.2} className="mt-10 flex flex-col gap-3 min-[430px]:flex-row">
             <Button variant="light" size="lg" onClick={() => openBooking()}>
               Book Appointment <ArrowUpRight className="h-4 w-4" />
             </Button>
@@ -45,13 +45,13 @@ export function Footer() {
         </div>
         {h.image ? (
           // Stands on the footer line; the hair fades out at the bottom and right instead of ending in a hard edge.
-          <Reveal delay={0.15} className="relative mx-auto w-full max-w-[24rem] self-end sm:max-w-[28rem] lg:col-span-5 lg:max-w-[36rem]">
+          <Reveal move="right" delay={0.15} className="relative origin-bottom mx-auto w-full max-w-[21rem] self-end sm:max-w-[24rem] lg:col-span-5 lg:max-w-[27rem]">
             <div className="nebula-cloud absolute inset-x-[-25%] top-[8%] bottom-[10%] opacity-70" aria-hidden />
-            <div className="relative aspect-[5/6] [mask-image:linear-gradient(to_bottom,#000_68%,transparent),linear-gradient(to_left,transparent,#000_12%)] [mask-composite:intersect]">
-              <Image src={h.image} alt={h.imageAlt} fill sizes="(max-width: 640px) 384px, 560px" className="object-contain object-bottom" />
+            <div className="relative aspect-[236/432] [mask-image:linear-gradient(to_bottom,#000_68%,transparent),linear-gradient(to_left,transparent,#000_12%)] [mask-composite:intersect]">
+              <Image src={h.image} alt={h.imageAlt} fill sizes="(max-width: 640px) 336px, 432px" className="object-contain object-bottom" />
             </div>
           </Reveal>
-        ) : <Reveal delay={0.2} className="order-first mx-auto w-full max-w-[15rem] lg:order-none lg:col-span-4 lg:max-w-none">
+        ) : <Reveal move="spin" delay={0.2} className="order-first mx-auto w-full max-w-[15rem] lg:order-none lg:col-span-4 lg:max-w-none">
           <div className="relative ml-auto w-full max-w-sm">
             <div className="nebula-cloud absolute inset-[10%] animate-drift opacity-80" aria-hidden />
             {site.brand.logo && <Image
@@ -68,7 +68,7 @@ export function Footer() {
 
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-12 border-t border-starlight/10 py-14 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <Reveal move="left" enter={0.94} className="lg:col-span-5">
             <Logo light />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-starlight/60">{site.brand.description}</p>
             <div className="mt-6 flex gap-3">
@@ -79,9 +79,10 @@ export function Footer() {
                 <FacebookIcon className="h-4 w-4" />
               </a>}
             </div>
-          </div>
+          </Reveal>
 
-          <nav className="lg:col-span-3" aria-label="Footer">
+          <Reveal enter={0.94} className="lg:col-span-3">
+          <nav aria-label="Footer">
             <p className="eyebrow text-gold-light">Explore</p>
             <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-starlight/70 sm:grid-cols-1">
               {navLinks.map((l) => (
@@ -100,8 +101,9 @@ export function Footer() {
               ))}
             </ul>
           </nav>
+          </Reveal>
 
-          <div className="sm:col-span-2 lg:col-span-4">
+          <Reveal move="right" enter={0.94} className="sm:col-span-2 lg:col-span-4">
             <p className="eyebrow text-gold-light">Contact</p>
             <ul className="mt-5 space-y-3 text-sm text-starlight/70">
               <li>{site.contact.address}</li>
@@ -113,14 +115,14 @@ export function Footer() {
               </li>
               {site.contact.email && <li>{site.contact.email}</li>}
             </ul>
-          </div>
+          </Reveal>
         </div>
 
         <div className="flex flex-col gap-3 border-t border-starlight/10 py-8 text-xs text-starlight/45 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {site.copyrightYear} {site.brand.name}. All rights reserved.
           </p>
-          <p className="font-serif text-sm italic">Your sanctuary to shine &amp; unwind</p>
+          <p className="font-serif text-sm italic">Your sanctuary To shine &amp; unwind</p>
         </div>
       </div>
     </footer>

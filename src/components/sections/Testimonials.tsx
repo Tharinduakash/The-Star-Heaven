@@ -71,7 +71,7 @@ export function Testimonials({ clientReviews }: { clientReviews: PublicReview[] 
         onBlur={() => setPaused(false)}
       >
         <div className="flex flex-col gap-6 border-b border-starlight/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
-          <Reveal>
+          <Reveal move="left">
             {h.title || h.accent ? (
               <>
                 <p className="text-base text-gold">{h.eyebrow}</p>
@@ -87,7 +87,7 @@ export function Testimonials({ clientReviews }: { clientReviews: PublicReview[] 
             )}
             {samples && count > 0 && <Placeholder className="mt-4">Sample reviews until clients send their own</Placeholder>}
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal move="right" delay={0.1}>
             <Button variant="outline" onClick={() => setWriting(true)}>
               <PenLine className="h-4 w-4" strokeWidth={1.5} /> Write a review
             </Button>
@@ -95,7 +95,7 @@ export function Testimonials({ clientReviews }: { clientReviews: PublicReview[] 
         </div>
 
         {t && (
-          <div className="mt-12 grid min-h-[24rem] items-center sm:mt-16" aria-live={paused ? "polite" : "off"} aria-roledescription="carousel" aria-label="Client reviews">
+          <Reveal move="zoom" className="mt-12 grid min-h-[24rem] items-center sm:mt-16" aria-live={paused ? "polite" : "off"} aria-roledescription="carousel" aria-label="Client reviews">
             <AnimatePresence mode="wait" custom={dir}>
               <motion.figure
                 key={t.id}
@@ -127,11 +127,11 @@ export function Testimonials({ clientReviews }: { clientReviews: PublicReview[] 
                 </div>
               </motion.figure>
             </AnimatePresence>
-          </div>
+          </Reveal>
         )}
 
         {count > 1 && (
-          <div className="mt-12 flex items-center justify-center gap-6">
+          <Reveal className="mt-12 flex items-center justify-center gap-6">
             <button type="button" onClick={() => go(-1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/20 transition hover:border-gold hover:text-gold" aria-label="Previous review">
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -139,7 +139,7 @@ export function Testimonials({ clientReviews }: { clientReviews: PublicReview[] 
             <button type="button" onClick={() => go(1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/20 transition hover:border-gold hover:text-gold" aria-label="Next review">
               <ArrowRight className="h-4 w-4" />
             </button>
-          </div>
+          </Reveal>
         )}
       </div>
 

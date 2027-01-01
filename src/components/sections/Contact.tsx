@@ -11,10 +11,10 @@ import { Placeholder, Reveal, Title, buttonClasses, cn } from "../ui";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1 border-b border-starlight/12 py-5 sm:grid-cols-[8rem_1fr] sm:items-baseline sm:gap-6">
+    <Reveal move="right" className="grid gap-1 border-b border-starlight/12 py-5 sm:grid-cols-[8rem_1fr] sm:items-baseline sm:gap-6">
       <dt className="text-sm text-haze">{label}</dt>
       <dd className="text-lg leading-snug break-words text-starlight">{children}</dd>
-    </div>
+    </Reveal>
   );
 }
 
@@ -33,11 +33,11 @@ export function Contact() {
   ].filter((s) => isRealLink(s.url));
 
   return (
-    <section id="contact" className="relative bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-14 sm:py-32 lg:py-36">
+    <section id="contact" className="relative overflow-x-clip bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* The real map once its link is added in the admin panel, the salon photo until then. */}
-          <Reveal className="relative min-h-[22rem] overflow-hidden rounded-lg bg-cosmos max-lg:aspect-[4/3] max-lg:w-full lg:col-span-7 lg:min-h-[38rem]">
+          <Reveal move="doorLeft" className="relative min-h-[22rem] overflow-hidden rounded-lg bg-cosmos max-lg:aspect-[4/3] max-lg:w-full lg:col-span-7 lg:min-h-[38rem]">
             {contact.mapEmbedUrl ? (
               <iframe src={contact.mapEmbedUrl} title={`Map showing ${site.brand.name}`} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             ) : (
@@ -88,7 +88,7 @@ export function Contact() {
         </div>
 
         {/* The week at a glance */}
-        <Reveal className="mt-10 sm:mt-16 lg:mt-20">
+        <Reveal move="flip" className="mt-10 sm:mt-16 lg:mt-20">
           <h3 className="font-serif text-3xl text-starlight">Opening hours</h3>
           <dl className="mt-6 grid border-t border-starlight/12 lg:grid-cols-7">
             {openingHoursList(site).map((d) => {

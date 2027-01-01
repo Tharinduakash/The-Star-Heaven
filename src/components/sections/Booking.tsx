@@ -142,7 +142,7 @@ export function Booking() {
           <div className="lg:col-span-7">
             <Title eyebrow={sections.booking.eyebrow} h={sections.booking} intro={sections.booking.intro} />
           </div>
-          <Reveal delay={0.2} className="min-w-0 lg:col-span-5 lg:justify-self-end">
+          <Reveal move="right" delay={0.2} className="min-w-0 lg:col-span-5 lg:justify-self-end">
             <p className="flex max-w-sm items-start gap-3 rounded-2xl border border-gold/40 bg-space/70 p-4 text-xs leading-relaxed text-lilac">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <span>
@@ -155,7 +155,7 @@ export function Booking() {
 
         <div ref={topRef} className="mt-14 grid scroll-mt-24 gap-6 lg:mt-16 lg:grid-cols-12 lg:gap-8">
           {/* Wizard */}
-          <div className="overflow-hidden rounded-[2rem] border border-starlight/10 bg-space/80 shadow-[0_30px_90px_-40px_rgb(127_98_255/0.6)] backdrop-blur-xl lg:col-span-8">
+          <Reveal move="flip" className="overflow-hidden rounded-[2rem] border border-starlight/10 bg-space/80 shadow-[0_30px_90px_-40px_rgb(127_98_255/0.6)] backdrop-blur-xl lg:col-span-8">
             {result ? (
               <Confirmation result={result} form={form} onReset={reset} />
             ) : (
@@ -253,11 +253,11 @@ export function Booking() {
                 </div>
               </>
             )}
-          </div>
+          </Reveal>
 
           {/* Live summary */}
           <aside className="lg:col-span-4">
-            <div className="sticky top-24 overflow-hidden rounded-[2rem] border border-gold/20 bg-void text-starlight">
+            <Reveal move="doorRight" delay={0.1} className="sticky top-24 overflow-hidden rounded-[2rem] border border-gold/20 bg-void text-starlight">
               <div className="relative h-40 overflow-hidden">
                 <AnimatePresence mode="popLayout">
                   <motion.div
@@ -292,7 +292,7 @@ export function Booking() {
                   Message us on WhatsApp
                 </a>
               </div>
-            </div>
+            </Reveal>
           </aside>
         </div>
       </div>

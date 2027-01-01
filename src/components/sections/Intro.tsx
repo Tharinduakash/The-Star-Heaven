@@ -2,7 +2,10 @@
 
 import Image from "next/image";
 import { useContent } from "../ContentContext";
-import { ClipReveal, Placeholder, Reveal, Title, cn } from "../ui";
+import { ClipReveal, Depth, Placeholder, Reveal, Title, cn, usePointer } from "../ui";
+
+/** The people arrive from different sides, back to front. */
+const arrivals = { 1: ["zoom"], 2: ["left", "right"], 3: ["left", "zoom", "right"] } as const;
 
 type Photo = { src: string; alt: string };
 
@@ -16,21 +19,26 @@ const standing: Record<number, { box: string; people: string[] }> = {
 /** People cut out of their background, standing together in front of a soft glow. They fade out at the bottom. */
 function Cutouts({ people }: { people: Photo[] }) {
   const { box, people: places } = standing[people.length];
+  const arrive = arrivals[people.length as 1 | 2 | 3];
+  const pointer = usePointer();
   return (
-    <div className={cn("relative mx-auto w-full self-center max-sm:-mx-4 max-sm:w-auto", people.length > 2 ? "lg:col-span-7" : "lg:col-span-6")}>
+    <div {...pointer.handlers} className={cn("relative mx-auto w-full self-center max-sm:-mx-4 max-sm:w-auto", people.length > 2 ? "lg:col-span-7" : "lg:col-span-6")}>
       <div className="nebula-cloud absolute inset-x-[-12%] top-[6%] bottom-[4%] opacity-70" aria-hidden />
       <div className={cn("relative mx-auto [mask-image:linear-gradient(to_bottom,#000_76%,transparent)]", box)}>
         {people.map((p, i) => (
           <Reveal
             key={p.src}
-            delay={i * 0.15}
+            delay={i * 0.12}
+            move={arrive[i]}
             className={cn(
-              "absolute bottom-0",
+              "absolute bottom-0 origin-bottom",
               places[i],
               i < people.length - 1 ? "[mask-image:linear-gradient(to_left,transparent,#000_22%)]" : "[mask-image:linear-gradient(to_left,transparent,#000_5%)]",
             )}
           >
-            <Image src={p.src} alt={p.alt} fill sizes="(max-width: 1024px) 60vw, 400px" className="object-contain object-bottom" />
+            <Depth pointer={pointer} depth={(i + 1) * 9} className="absolute inset-0">
+              <Image src={p.src} alt={p.alt} fill sizes="(max-width: 1024px) 60vw, 400px" className="object-contain object-bottom" />
+            </Depth>
           </Reveal>
         ))}
       </div>
@@ -47,16 +55,16 @@ export function Intro() {
   const trio = about.cutouts && story.length > 2;
 
   return (
-    <section id="about" className="relative overflow-x-clip pt-8 pb-14 sm:py-32 lg:py-36">
+    <section id="about" className="relative overflow-x-clip pt-14 pb-14 sm:pt-16 sm:pb-32 lg:pt-12 lg:pb-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-8 sm:gap-14 lg:grid-cols-12 lg:gap-10">
           <div className={cn("flex flex-col justify-center", trio ? "lg:col-span-5" : "lg:col-span-6 lg:pr-8")}>
             <Title eyebrow={about.eyebrow} h={{ title: about.title, accent: about.accent, titleEnd: "" }} />
-            <Reveal delay={0.1}>
+            <Reveal move="left" delay={0.1}>
               <p className="mt-8 max-w-xl text-lg leading-relaxed whitespace-pre-line text-lilac">{about.story}</p>
             </Reveal>
             {about.quote && (
-              <Reveal delay={0.15}>
+              <Reveal move="crossLeft" delay={0.15}>
                 <p className="mt-10 max-w-md font-serif text-2xl leading-snug text-gold-light italic sm:text-3xl">“{about.quote}”</p>
               </Reveal>
             )}
@@ -87,7 +95,7 @@ export function Intro() {
         {about.pillars.length > 0 && (
           <ul className="mt-8 grid gap-7 border-t border-starlight/10 pt-8 sm:mt-20 sm:gap-10 sm:pt-10 sm:auto-cols-fr sm:grid-flow-col lg:mt-28 lg:gap-14">
             {about.pillars.map((p, i) => (
-              <Reveal as="li" key={i} delay={0.08 * i}>
+              <Reveal as="li" key={i} move="flip" delay={0.12 * i}>
                 <h3 className="font-serif text-2xl text-starlight sm:text-3xl">{p.title}</h3>
                 <p className="mt-3 max-w-sm text-base leading-relaxed text-haze">{p.text}</p>
               </Reveal>
@@ -99,13 +107,13 @@ export function Intro() {
           <div className="mt-10 border-t sm:mt-16 border-starlight/10 pt-8 lg:mt-20">
             <dl className="flex flex-wrap gap-x-14 gap-y-5">
               {settings.stats.map((s, i) => (
-                <div key={i} className="flex flex-row-reverse items-baseline gap-3">
+                <Reveal key={i} move="zoom" delay={0.1 * i} className="flex flex-row-reverse items-baseline gap-3">
                   <dt className="text-base text-haze">{s.label}</dt>
                   <dd className="font-serif text-4xl text-gold-light tabular-nums">
                     {s.value.toLocaleString("en-US")}
                     {s.suffix}
                   </dd>
-                </div>
+                </Reveal>
               ))}
             </dl>
             <Placeholder className="mt-5">Sample figures</Placeholder>

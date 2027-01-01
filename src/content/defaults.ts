@@ -23,11 +23,10 @@ export const defaultContent: SiteContent = {
   hero: {
     lines: [
       { text: "Your Sanctuary", style: "plain" },
-      { text: "to Shine", style: "gold" },
+      { text: "To Shine", style: "gold" },
       { text: "& Unwind.", style: "soft" },
     ],
-    subtitle:
-      "Cuts, colour, straightening and restorative keratin, Botox & protein treatments - for women and men, in a calm space under the stars.",
+    subtitle: "",
     primaryButton: "Book Your Appointment",
     secondaryButton: "Explore Services",
     image: unsplash("1500917293891-ef795e70e1f6", 2000),

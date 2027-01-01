@@ -14,12 +14,12 @@ export function Faq() {
   const uid = useId();
 
   return (
-    <section id="faq" className="relative py-14 sm:py-32 lg:py-40">
+    <section id="faq" className="relative overflow-x-clip py-14 sm:py-32 lg:py-40">
       <div className="mx-auto grid max-w-[1440px] gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
             <Title eyebrow={h.eyebrow} h={h} intro={h.intro} />
-            <Reveal delay={0.25} className="mt-8 flex flex-wrap items-center gap-4">
+            <Reveal move="left" delay={0.25} className="mt-8 flex flex-wrap items-center gap-4">
               <a href={whatsappLink(site, `Hello ${site.brand.name}! I have a question.`)} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "outline" })}>
                 Ask on WhatsApp
               </a>
@@ -33,7 +33,7 @@ export function Faq() {
             {faqs.map((f, i) => {
               const isOpen = open === i;
               return (
-                <Reveal as="li" key={i} delay={i * 0.05} className="border-b border-starlight/10">
+                <Reveal as="li" key={i} move={i % 2 ? "crossRight" : "right"} className="border-b border-starlight/10">
                   <h3>
                     <button
                       type="button"

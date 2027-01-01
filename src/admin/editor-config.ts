@@ -145,9 +145,6 @@ export const editorSections: EditorSection[] = [
       { type: "text", key: "secondaryButton", label: "Outline button text" },
       { type: "image", key: "image", label: "Main photo" },
       { type: "text", key: "imageAlt", label: "Main photo description" },
-      { type: "text", key: "noteTitle", label: "Note under the headline (title)" },
-      { type: "text", key: "noteText", label: "Note under the headline (text)" },
-      { type: "strings", key: "marquee", label: "Scrolling band words", max: 16, itemLabel: "Word" },
     ],
   },
   {

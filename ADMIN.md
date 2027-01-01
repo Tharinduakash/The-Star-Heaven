@@ -24,6 +24,7 @@ Saving a section updates the public website straight away.
 Clients write a review with the "Write a review" button, or from a link ending in `/#leave-review`. They can add one photo of
 their hair before and up to three of the final look. Nothing is public until you open **Client reviews** and press
 **Approve and publish**. "Take off the website" hides a review again; deleting also removes its photos for good.
+Use **Download** under a photo (or **Download all**) to save it to your device as a JPG.
 Approved reviews with a before photo and a final-look photo also appear in Before & After.
 Sample reviews disappear as soon as there is a real one.
 

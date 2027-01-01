@@ -34,41 +34,38 @@ export function FloatingActions() {
 
   return (
     <>
-      {/* Larger screens: floating buttons, once the opening section (which has its own WhatsApp link) is passed.
-          Phones use the bar below, so nothing covers the text. */}
-      <AnimatePresence>
-        {scrolled && (
-          <motion.div
-            className="fixed right-6 bottom-6 z-40 hidden flex-col items-end gap-3 sm:flex"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.4, ease: luxeEase }}
-          >
-            <button
+      {/* Larger screens: floating buttons. Phones use the bar below, so nothing covers the text. */}
+      <div className="fixed right-6 bottom-6 z-40 hidden flex-col items-end gap-3 sm:flex">
+        <AnimatePresence>
+          {scrolled && (
+            <motion.button
               type="button"
               onClick={() => scrollToId("home")}
               className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/10 bg-space/90 text-starlight shadow-lg shadow-black/10 backdrop-blur transition hover:bg-gold hover:text-void"
               aria-label="Back to top"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              transition={{ duration: 0.4, ease: luxeEase }}
             >
               <ArrowUp className="h-4 w-4" />
-            </button>
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/30 transition hover:scale-105"
-              aria-label="Chat with us on WhatsApp"
-            >
-              <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-20 motion-reduce:hidden" aria-hidden />
-              <WhatsAppIcon className="relative h-7 w-7" />
-              <span className="pointer-events-none absolute right-full mr-3 hidden rounded-full bg-void px-4 py-2 text-xs whitespace-nowrap text-starlight opacity-0 transition group-hover:opacity-100 sm:block">
-                Chat with us
-              </span>
-            </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.button>
+          )}
+        </AnimatePresence>
+        <a
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/30 transition hover:scale-105"
+          aria-label="Chat with us on WhatsApp"
+        >
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-20 motion-reduce:hidden" aria-hidden />
+          <WhatsAppIcon className="relative h-7 w-7" />
+          <span className="pointer-events-none absolute right-full mr-3 hidden rounded-full bg-void px-4 py-2 text-xs whitespace-nowrap text-starlight opacity-0 transition group-hover:opacity-100 sm:block">
+            Chat with us
+          </span>
+        </a>
+      </div>
 
       {/* Phones: booking and WhatsApp in one bar */}
       <AnimatePresence>
