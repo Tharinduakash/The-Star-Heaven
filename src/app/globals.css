@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * The Star Heaven — galaxy palette, taken from the salon's storefront:
+ * The Star Heaven - galaxy palette, taken from the salon's storefront:
  * deep space black, violet / magenta nebula clouds and gold line-art.
  */
 @theme {
@@ -59,6 +59,7 @@
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
     color-scheme: dark;
+    touch-action: manipulation; /* no accidental double-tap zoom; pinch zoom still works */
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -116,7 +117,7 @@
   }
 }
 
-/* Shimmering gold text — for the italic accent words. */
+/* Shimmering gold text - for the italic accent words. */
 @utility text-gold-shimmer {
   background-image: linear-gradient(100deg, var(--color-gold) 0%, var(--color-gold-light) 22%, #fff6dc 30%, var(--color-gold-light) 38%, var(--color-gold) 60%, var(--color-orchid) 80%, var(--color-gold) 100%);
   background-size: 200% 100%;
@@ -139,33 +140,15 @@
   filter: blur(40px);
 }
 
+/* Native modal dialogs: no page scroll behind them. */
+html:has(dialog[open]) { overflow: hidden; }
+
 /* Glass panel used for cards on the starfield. */
 @utility glass {
   background: linear-gradient(160deg, rgb(43 31 99 / 0.35), rgb(20 16 50 / 0.55));
   border: 1px solid rgb(246 242 255 / 0.08);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-}
-
-/*
- * Cursor spotlight: a gold/violet glow follows the pointer across the card.
- * --mx / --my are set by <PointerEffects/>.
- */
-@utility spotlight {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s var(--ease-luxe);
-    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(220 183 111 / 0.16), rgb(127 98 255 / 0.08) 40%, transparent 70%);
-  }
-  &:hover::before { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

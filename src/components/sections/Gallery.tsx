@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryItem } from "@/content/schema";
 import { useContent } from "../ContentContext";
 import { useBooking } from "../BookingContext";
-import { Button, HeadingText, Placeholder, Reveal, SectionHeading, cn, luxeEase } from "../ui";
+import { Button, PhotoVeil, Placeholder, Reveal, Title, cn, luxeEase, photoHover } from "../ui";
 
 const sizeClass: Record<GalleryItem["size"], string> = {
   tall: "row-span-2",
@@ -25,15 +25,12 @@ export function Gallery() {
   const categoryLabel = useMemo(() => Object.fromEntries(gallery.categories.map((c) => [c.id, c.label])) as Record<string, string>, [gallery.categories]);
 
   return (
-    <section id="hairstyles" className="relative py-24 sm:py-32 lg:py-40">
+    <section id="hairstyles" className="relative py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:items-end">
-          <SectionHeading
-            className="lg:col-span-7"
-            eyebrow={h.eyebrow}
-            title={<HeadingText h={h} />}
-            intro={h.intro}
-          />
+          <div className="lg:col-span-7">
+            <Title eyebrow={h.eyebrow} h={h} intro={h.intro} />
+          </div>
           <Reveal delay={0.2} className="min-w-0 lg:col-span-5 lg:justify-self-end">
             <div role="tablist" aria-label="Filter hairstyles" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0 lg:justify-end">
               {filters.map((f) => {
@@ -45,7 +42,7 @@ export function Gallery() {
                     aria-selected={active}
                     onClick={() => setFilter(f.id)}
                     className={cn(
-                      "relative h-11 shrink-0 rounded-full px-5 text-[0.68rem] font-medium tracking-[0.16em] uppercase transition-colors duration-300",
+                      "relative h-11 shrink-0 rounded-full px-5 text-sm transition-colors duration-300",
                       active ? "text-void" : "border border-starlight/15 text-lilac hover:border-starlight/40 hover:text-starlight",
                     )}
                   >
@@ -76,24 +73,23 @@ export function Gallery() {
                 <button
                   type="button"
                   onClick={() => setLightbox(i)}
-                  className="spotlight group relative block h-full w-full overflow-hidden rounded-[1.25rem] bg-cosmos text-left ring-1 ring-starlight/10 transition-shadow duration-500 hover:shadow-[0_20px_60px_-20px_rgb(127_98_255/0.7)] hover:ring-gold/40 sm:rounded-[1.75rem]"
-                  aria-label={`View ${item.title} — ${categoryLabel[item.category]}`}
+                  className="group relative block h-full w-full overflow-hidden rounded-lg bg-cosmos text-left"
+                  aria-label={`View ${item.title} - ${categoryLabel[item.category]}`}
                 >
                   <Image
                     src={item.image}
                     alt={item.alt}
                     fill
                     sizes={item.size === "wide" ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 50vw, 25vw"}
-                    className="object-cover transition-transform duration-[1.4s] ease-luxe group-hover:scale-105"
+                    className={photoHover}
                   />
-                  <span className="absolute inset-0 bg-gradient-to-t from-void/80 via-void/5 to-transparent opacity-75 transition-opacity duration-500 group-hover:opacity-100" />
-                  <span className="absolute top-3 right-3 flex h-9 w-9 scale-75 items-center justify-center rounded-full bg-gold text-void opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="absolute inset-x-0 bottom-0 p-3.5 transition-transform duration-500 ease-luxe sm:p-5 sm:group-hover:-translate-y-1">
-                    <span className="eyebrow block text-[0.55rem] text-gold-light">{categoryLabel[item.category]}</span>
-                    <span className="mt-1 block font-serif text-lg leading-tight text-starlight sm:text-2xl">{item.title}</span>
-                    <span className="mt-1 hidden max-h-0 overflow-hidden text-xs text-starlight/80 opacity-0 transition-all duration-500 sm:block sm:group-hover:max-h-10 sm:group-hover:opacity-100">{item.caption}</span>
+                  <PhotoVeil />
+                  <Maximize2 className="absolute top-7 right-7 h-4 w-4 text-gold-light opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" strokeWidth={1.5} />
+                  <span className="absolute inset-x-0 bottom-0 p-4 sm:p-7">
+                    <span className="block font-serif text-xl leading-tight text-starlight sm:text-2xl">{item.title}</span>
+                    <span className="hidden grid-rows-[0fr] opacity-0 transition-all duration-500 ease-luxe group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 sm:grid">
+                      <span className="overflow-hidden text-sm leading-snug text-lilac"><span className="block pt-2">{item.caption}</span></span>
+                    </span>
                   </span>
                 </button>
               </motion.li>
@@ -102,7 +98,7 @@ export function Gallery() {
         </motion.ul>
 
         <Reveal className="mt-10 flex justify-center">
-          <Placeholder>Stock imagery — replace with the salon&apos;s own work</Placeholder>
+          <Placeholder>Stock imagery - replace with the salon&apos;s own work</Placeholder>
         </Reveal>
       </div>
 
@@ -158,7 +154,7 @@ function Lightbox({ items, index, onChange, categoryLabel }: { items: GalleryIte
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label={`${item.title} — image ${index! + 1} of ${items.length}`}
+          aria-label={`${item.title} - image ${index! + 1} of ${items.length}`}
           className="fixed inset-0 z-[70] flex flex-col bg-void/95 text-starlight backdrop-blur-md"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

@@ -1,130 +1,109 @@
 "use client";
 
 import Image from "next/image";
-import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
+import type { ReactNode } from "react";
+import { isRealLink, openStatus, openingHoursList, whatsappLink } from "@/lib/booking";
 import { useContent } from "../ContentContext";
-import { openingHoursList, whatsappLink } from "@/lib/booking";
-import { InstagramIcon, FacebookIcon } from "../icons";
-import { ClipReveal, HeadingText, Placeholder, Reveal, SectionHeading, buttonClasses } from "../ui";
+import { FacebookIcon, InstagramIcon } from "../icons";
+import { useNow } from "../useNow";
+import { Placeholder, Reveal, Title, buttonClasses, cn } from "../ui";
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 border-b border-starlight/12 py-5 sm:grid-cols-[8rem_1fr] sm:items-baseline sm:gap-6">
+      <dt className="text-sm text-haze">{label}</dt>
+      <dd className="text-lg leading-snug break-words text-starlight">{children}</dd>
+    </div>
+  );
+}
+
+const link = "underline decoration-starlight/20 underline-offset-[6px] transition hover:text-gold hover:decoration-gold";
 
 export function Contact() {
   const { settings: site, sections, about } = useContent();
-  const { contact } = site;
-  const hours = openingHoursList(site);
+  const { contact, social } = site;
   const h = sections.contact;
   const photo = about.images[0];
+  const now = useNow();
+  const status = now && openStatus(site, now);
+  const socials = [
+    { name: "Instagram", url: social.instagram, Icon: InstagramIcon },
+    { name: "Facebook", url: social.facebook, Icon: FacebookIcon },
+  ].filter((s) => isRealLink(s.url));
 
   return (
-    <section id="contact" className="relative bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-24 sm:py-32 lg:py-40">
+    <section id="contact" className="relative bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading
-            eyebrow={h.eyebrow}
-            title={<HeadingText h={h} />}
-            intro={h.intro || undefined}
-          />
-          <Reveal delay={0.2} className="lg:pb-3">
-            <Placeholder>Contact details to be confirmed</Placeholder>
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* The real map once its link is added in the admin panel, the salon photo until then. */}
+          <Reveal className="relative min-h-[22rem] overflow-hidden rounded-lg bg-cosmos max-lg:aspect-[4/3] max-lg:w-full lg:col-span-7 lg:min-h-[38rem]">
+            {contact.mapEmbedUrl ? (
+              <iframe src={contact.mapEmbedUrl} title={`Map showing ${site.brand.name}`} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            ) : (
+              photo?.src && <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1024px) 100vw, 56vw" className="object-cover" />
+            )}
           </Reveal>
-        </div>
 
-        <div className="mt-14 grid gap-6 lg:mt-20 lg:grid-cols-12 lg:gap-8">
-          <ClipReveal className="overflow-hidden rounded-[2rem] lg:col-span-5">
-            <div className="relative h-full min-h-[22rem]">
-            {photo?.src && <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-void/70 via-transparent to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-7 text-starlight sm:p-9">
-              <p className="eyebrow text-gold-light">{site.brand.tagline}</p>
-              <p className="mt-2 font-serif text-4xl">{site.brand.name}</p>
-            </div>
-            </div>
-          </ClipReveal>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
-            <Reveal className="glass spotlight rounded-[2rem] p-7 sm:p-8">
-              <h3 className="eyebrow flex items-center gap-2 text-gold">
-                <MapPin className="h-4 w-4" /> Address
-              </h3>
-              <p className="mt-4 font-serif text-2xl leading-snug text-starlight">{contact.address}</p>
-              <a href={contact.mapLink} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-starlight uppercase underline-offset-4 hover:underline">
-                <Navigation className="h-3.5 w-3.5" /> Get directions
-              </a>
-            </Reveal>
-
-            <Reveal delay={0.08} className="glass spotlight rounded-[2rem] p-7 sm:p-8">
-              <h3 className="eyebrow flex items-center gap-2 text-gold">
-                <Phone className="h-4 w-4" /> Get in touch
-              </h3>
-              <ul className="mt-4 space-y-3 text-sm text-starlight">
-                <li className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-haze" />
-                  {contact.phone ? <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-gold">{contact.phone}</a> : <span className="text-haze italic">Phone number — to be added</span>}
-                </li>
-                <li className="flex items-center gap-3">
-                  <MessageCircle className="h-4 w-4 text-haze" />
-                  <a href={whatsappLink(site, `Hello ${site.brand.name}!`)} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
-                    {contact.whatsapp ? `WhatsApp +${contact.whatsapp}` : "Chat on WhatsApp"}
-                  </a>
-                </li>
-                <li className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-haze" />
-                  {contact.email ? <a href={`mailto:${contact.email}`} className="hover:text-gold">{contact.email}</a> : <span className="text-haze italic">Email — to be added</span>}
-                </li>
-              </ul>
-              <div className="mt-6 flex gap-3">
-                <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-11 w-11 items-center justify-center rounded-full border border-starlight/15 text-starlight transition hover:bg-gold hover:text-void">
-                  <InstagramIcon className="h-4 w-4" />
-                </a>
-                <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-11 w-11 items-center justify-center rounded-full border border-starlight/15 text-starlight transition hover:bg-gold hover:text-void">
-                  <FacebookIcon className="h-4 w-4" />
-                </a>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.12} className="glass spotlight rounded-[2rem] p-7 sm:p-8">
-              <h3 className="eyebrow flex items-center gap-2 text-gold">
-                <Clock className="h-4 w-4" /> Opening hours
-              </h3>
-              <dl className="mt-4 space-y-2 text-sm">
-                {hours.map((h) => (
-                  <div key={h.day} className="flex justify-between gap-4 border-b border-dashed border-starlight/10 pb-2 last:border-0">
-                    <dt className="text-lilac">{h.day}</dt>
-                    <dd className={h.hours === "Closed" ? "text-haze italic" : "text-starlight"}>{h.hours}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-
-            <Reveal delay={0.16} className="relative min-h-[16rem] overflow-hidden rounded-[2rem] border border-starlight/10 bg-cosmos">
-              {contact.mapEmbedUrl ? (
-                <iframe src={contact.mapEmbedUrl} title={`Map showing ${site.brand.name}`} className="absolute inset-0 h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-              ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-7 text-center">
-                  <svg className="absolute inset-0 h-full w-full text-starlight/[0.07]" aria-hidden>
-                    <defs>
-                      <pattern id="map-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                        <path d="M28 0H0V28" fill="none" stroke="currentColor" strokeWidth="1" />
-                      </pattern>
-                    </defs>
-                    <rect width="100%" height="100%" fill="url(#map-grid)" />
-                    <path d="M-10 160 C 80 120, 140 210, 240 150 S 420 90, 520 140" fill="none" stroke="currentColor" strokeWidth="10" />
-                    <path d="M120 -10 C 140 80, 90 160, 160 300" fill="none" stroke="currentColor" strokeWidth="6" />
-                  </svg>
-                  <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gold text-void shadow-[0_0_30px_rgb(220_183_111/0.6)]">
-                    <MapPin className="h-6 w-6" />
-                  </span>
-                  <p className="relative mt-4 font-serif text-xl text-starlight">Google Map</p>
-                  <p className="relative mt-1 max-w-[14rem] text-xs text-lilac">The live map appears here once the salon address is confirmed.</p>
-                </div>
+          <div className="flex flex-col justify-center lg:col-span-5">
+            <Title eyebrow={h.eyebrow} h={h} intro={h.intro} />
+            <p className="mt-6 flex min-h-6 items-center gap-3 text-base text-lilac">
+              {status && (
+                <>
+                  <span className={cn("h-2 w-2 rounded-full", status.open ? "bg-gold" : "border border-haze")} aria-hidden />
+                  {status.open ? "Open now" : "Closed now"} · {status.label}
+                </>
               )}
-            </Reveal>
+            </p>
+
+            <dl className="mt-8 border-t border-starlight/12">
+              {contact.address && (
+                <Row label="Address">
+                  {contact.address}
+                  {isRealLink(contact.mapLink) && (
+                    <a href={contact.mapLink} target="_blank" rel="noopener noreferrer" className="mt-2 flex w-fit items-center gap-1.5 text-base text-gold-light transition hover:text-gold">
+                      Get directions <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
+                    </a>
+                  )}
+                </Row>
+              )}
+              {contact.phone && <Row label="Phone"><a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={link}>{contact.phone}</a></Row>}
+              {contact.email && <Row label="Email"><a href={`mailto:${contact.email}`} className={link}>{contact.email}</a></Row>}
+              {socials.length > 0 && (
+                <Row label="Follow">
+                  <span className="flex flex-wrap gap-x-6 gap-y-2">
+                    {socials.map(({ name, url, Icon }) => (
+                      <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition hover:text-gold"><Icon className="h-4 w-4" /> {name}</a>
+                    ))}
+                  </span>
+                </Row>
+              )}
+            </dl>
+
+            <a href={whatsappLink(site, `Hello ${site.brand.name}! I'd like to get in touch.`)} target="_blank" rel="noopener noreferrer" className={buttonClasses({ size: "lg", className: "mt-9 self-start" })}>
+              <MessageCircle className="h-4 w-4" /> Message on WhatsApp
+            </a>
+            <Placeholder className="mt-5 self-start">Contact details to be confirmed</Placeholder>
           </div>
         </div>
 
-        <Reveal className="mt-10 flex justify-center">
-          <a href={whatsappLink(site, `Hello ${site.brand.name}! I'd like to get in touch.`)} target="_blank" rel="noopener noreferrer" className={buttonClasses({ size: "lg" })}>
-            <MessageCircle className="h-4 w-4" /> Contact Us on WhatsApp
-          </a>
+        {/* The week at a glance */}
+        <Reveal className="mt-10 sm:mt-16 lg:mt-20">
+          <h3 className="font-serif text-3xl text-starlight">Opening hours</h3>
+          <dl className="mt-6 grid border-t border-starlight/12 lg:grid-cols-7">
+            {openingHoursList(site).map((d) => {
+              const today = status?.today === d.index;
+              return (
+                <div key={d.day} className={cn("-mt-px flex items-baseline justify-between gap-4 border-t py-4 max-lg:border-t-starlight/12 lg:block lg:pt-5 lg:pr-3", today ? "border-gold max-lg:border-t-gold" : "border-transparent")}>
+                  <dt className={cn("text-base", today ? "text-gold-light" : "text-lilac")}>
+                    {d.day}
+                    {today && <span className="sr-only"> (today)</span>}
+                  </dt>
+                  <dd className={cn("text-sm lg:mt-2", d.hours === "Closed" ? "text-haze" : "text-starlight")}>{d.hours}</dd>
+                </div>
+              );
+            })}
+          </dl>
         </Reveal>
       </div>
     </section>

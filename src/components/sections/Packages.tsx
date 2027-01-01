@@ -1,11 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Check } from "lucide-react";
 import { useContent } from "../ContentContext";
 import { useBooking } from "../BookingContext";
-import { Button, HeadingText, Placeholder, Reveal, SectionHeading, cn, luxeEase, useMoney } from "../ui";
+import { PhotoVeil, Placeholder, Reveal, Title, buttonClasses, cn, photoHover, useMoney } from "../ui";
 
 export function Packages() {
   const { openBooking } = useBooking();
@@ -15,72 +13,36 @@ export function Packages() {
   if (!packages.length) return null;
 
   return (
-    <section id="packages" className="relative py-24 sm:py-32 lg:py-40">
+    <section id="packages" className="relative py-14 sm:py-32 lg:py-36">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <SectionHeading
-          align="center"
-          eyebrow={h.eyebrow}
-          title={<HeadingText h={h} />}
-          intro={h.intro}
-        />
-        <Reveal className="mt-6 flex justify-center">
-          <Placeholder>Package contents &amp; prices are placeholders</Placeholder>
-        </Reveal>
+        <Title eyebrow={h.eyebrow} h={h} intro={h.intro} />
+        <Placeholder className="mt-6">Package contents &amp; prices are placeholders</Placeholder>
 
-        <div className="mt-16 grid gap-6 lg:mt-20 lg:grid-cols-2 lg:gap-8">
+        {/* Phones: swipe sideways, with the next card peeking in. Larger screens: a grid. */}
+        <ul className={cn("no-scrollbar mt-8 gap-x-4 max-sm:-mx-5 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:px-5 sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 lg:mt-16", packages.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
           {packages.map((p, i) => (
-            <motion.article
-              key={p.id}
-              className={cn(
-                "glass spotlight group grid overflow-hidden rounded-[2rem] transition-shadow duration-700 hover:shadow-[0_30px_80px_-30px_rgb(127_98_255/0.7)] sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]",
-                i === 0 && "border-gold/30",
-              )}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.9, ease: luxeEase, delay: (i % 2) * 0.1 }}
-            >
-              <div className="relative aspect-[16/11] overflow-hidden sm:aspect-auto sm:min-h-[26rem]">
-                {p.image && <Image
-                  src={p.image}
-                  alt={p.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 45vw, 22vw"
-                  className="object-cover transition-transform duration-[1.4s] ease-luxe group-hover:scale-105"
-                />}
-                {i === 0 && (
-                  <span className="eyebrow absolute top-4 left-4 rounded-full bg-gold px-3 py-1.5 text-[0.56rem] text-void">
-                    Signature
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-col p-7 sm:p-8 lg:p-10">
-                <p className="font-serif text-sm text-gold italic">Package 0{i + 1}</p>
-                <h3 className="mt-2 font-serif text-[2.2rem] leading-none text-starlight">{p.name}</h3>
-                <p className="mt-2 text-sm text-haze">{p.tagline}</p>
-                <ul className="mt-6 space-y-2.5">
-                  {p.includes.map((inc) => (
-                    <li key={inc} className="flex items-start gap-3 text-sm text-lilac">
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold">
-                        <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                      </span>
-                      {inc}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-8">
-                  <p>
-                    <span className="eyebrow block text-[0.56rem] text-haze">From</span>
-                    <span className="font-serif text-3xl text-starlight">{money(p.price)}</span>
-                  </p>
-                  <Button size="sm" onClick={() => openBooking({ serviceId: p.serviceId, note: `Package: ${p.name}` })}>
-                    Book Package
-                  </Button>
+            <Reveal as="li" key={p.id} delay={(i % 4) * 0.08} viewport={{ once: true, margin: "-60px 0px" }} className="max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start sm:h-full">
+              {/* The whole card books the package; the button is the accessible control. */}
+              <article className="group relative flex h-full flex-col">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-cosmos">
+                  {p.image && <Image src={p.image} alt={p.alt} fill sizes="(max-width: 640px) 80vw, (max-width: 1024px) 46vw, 24vw" className={photoHover} />}
+                  <PhotoVeil />
+                  <h3 className="absolute inset-x-6 bottom-6 font-serif text-3xl leading-none text-starlight">{p.name}</h3>
                 </div>
-              </div>
-            </motion.article>
+                <p className="mt-5 text-base text-lilac">{p.tagline}</p>
+                <ul className="mt-4 mb-6 divide-y divide-starlight/8 border-y border-starlight/8 text-sm text-haze">
+                  {p.includes.map((inc) => <li key={inc} className="py-2.5">{inc}</li>)}
+                </ul>
+                <div className="mt-auto flex items-center justify-between gap-3">
+                  <p className="text-lg text-gold-light tabular-nums">{money(p.price)}</p>
+                  <button type="button" onClick={() => openBooking({ serviceId: p.serviceId, note: `Package: ${p.name}` })} className={buttonClasses({ variant: "outline", size: "sm", className: "static after:absolute after:inset-0" })} aria-label={`Book ${p.name}`}>
+                    Book
+                  </button>
+                </div>
+              </article>
+            </Reveal>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

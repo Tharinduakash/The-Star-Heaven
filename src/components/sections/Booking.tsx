@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Info, Loader2, MessageCircle, Scissors, User } from "lucide-react";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useContent } from "../ContentContext";
 import {
   ANY_STYLIST,
@@ -23,16 +23,8 @@ import {
   type DetailErrors,
 } from "@/lib/booking";
 import { useBooking } from "../BookingContext";
-import { Button, HeadingText, Reveal, SectionHeading, cn, luxeEase, useMoney } from "../ui";
-
-/* "Now" is only known in the browser — read it after hydration, never during prerender. */
-let nowCache: Date | null = null;
-const useNow = () =>
-  useSyncExternalStore(
-    () => () => {},
-    () => (nowCache ??= new Date()),
-    () => null,
-  );
+import { useNow } from "../useNow";
+import { Button, Reveal, Title, cn, luxeEase, useMoney } from "../ui";
 
 const steps = [
   { id: 1, label: "Service" },
@@ -42,16 +34,20 @@ const steps = [
   { id: 5, label: "Review" },
 ] as const;
 
+const STYLIST_STEP = 2;
+/** With one person at the salon there is nobody to choose between, so the stylist step is skipped. */
+const visibleSteps = (solo: boolean) => steps.filter((s) => !(solo && s.id === STYLIST_STEP));
+
 const empty: BookingRequest = { serviceId: "", stylistId: ANY_STYLIST, date: "", time: "", name: "", phone: "", email: "", notes: "" };
 
 export function Booking() {
-  const { services, stylists, settings: site, sections } = useContent();
+  const { hero, services, stylists, settings: site, sections } = useContent();
   const money = useMoney();
   const { preselect } = useBooking();
   const now = useNow();
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState(1);
-  const [form, setForm] = useState<BookingRequest>(empty);
+  const [entered, setForm] = useState<BookingRequest>(empty);
   const [errors, setErrors] = useState<DetailErrors>({});
   const [stepError, setStepError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -59,6 +55,9 @@ export function Booking() {
   const [result, setResult] = useState<BookingResult | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
+  const solo = stylists.length === 1;
+  const shownSteps = visibleSteps(solo);
+  const form = solo ? { ...entered, stylistId: stylists[0].id } : entered;
   const service = services.find((s) => s.id === form.serviceId);
   const stylist = stylists.find((s) => s.id === form.stylistId);
   const update = (patch: Partial<BookingRequest>) => setForm((f) => ({ ...f, ...patch }));
@@ -77,7 +76,7 @@ export function Booking() {
         notes: preselect.note && !f.notes.includes(preselect.note) ? [f.notes, preselect.note].filter(Boolean).join("\n") : f.notes,
       }));
       setDir(1);
-      setStep(preselect.serviceId ? 2 : 1);
+      setStep(preselect.serviceId ? shownSteps[1].id : 1);
     }
   }
 
@@ -100,6 +99,8 @@ export function Booking() {
     if (top < 0) topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const neighbour = (d: 1 | -1) => shownSteps[shownSteps.findIndex((s) => s.id === step) + d].id;
+
   const next = () => {
     if (step === 1 && !form.serviceId) return setStepError("Please choose a service to continue.");
     if (step === 3 && !form.date) return setStepError("Please choose a date.");
@@ -109,7 +110,7 @@ export function Booking() {
       setErrors(e);
       if (Object.keys(e).length) return setStepError("Please check the highlighted fields.");
     }
-    goTo(step + 1);
+    goTo(neighbour(1));
   };
 
   const confirm = async () => {
@@ -135,15 +136,12 @@ export function Booking() {
     n === 1 || (n <= 2 && !!form.serviceId) || (n <= 3 && !!form.serviceId) || (n <= 4 && !!form.serviceId && !!form.time) || (n === 5 && !!form.serviceId && !!form.time && !Object.keys(validateDetails(form)).length);
 
   return (
-    <section id="booking" className="relative overflow-hidden bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-24 sm:py-32 lg:py-40">
+    <section id="booking" className="relative overflow-hidden bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-14 sm:py-32 lg:py-40">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:items-end">
-          <SectionHeading
-            className="lg:col-span-7"
-            eyebrow={sections.booking.eyebrow}
-            title={<HeadingText h={sections.booking} />}
-            intro={sections.booking.intro}
-          />
+          <div className="lg:col-span-7">
+            <Title eyebrow={sections.booking.eyebrow} h={sections.booking} intro={sections.booking.intro} />
+          </div>
           <Reveal delay={0.2} className="min-w-0 lg:col-span-5 lg:justify-self-end">
             <p className="flex max-w-sm items-start gap-3 rounded-2xl border border-gold/40 bg-space/70 p-4 text-xs leading-relaxed text-lilac">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
@@ -164,7 +162,7 @@ export function Booking() {
               <>
                 {/* Stepper */}
                 <ol className="no-scrollbar flex overflow-x-auto border-b border-starlight/10 px-4 sm:px-8">
-                  {steps.map((s) => {
+                  {shownSteps.map((s, i) => {
                     const done = s.id < step;
                     const current = s.id === step;
                     return (
@@ -185,7 +183,7 @@ export function Booking() {
                               current ? "bg-gold text-void" : done ? "bg-gold/25 text-gold-light" : "border border-starlight/15",
                             )}
                           >
-                            {done ? <Check className="h-3 w-3" strokeWidth={3} /> : s.id}
+                            {done ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
                           </span>
                           <span className={cn(!current && "max-sm:hidden")}>{s.label}</span>
                           {current && <motion.span layoutId="step-bar" className="absolute inset-x-3 bottom-0 h-0.5 bg-gold" />}
@@ -230,7 +228,7 @@ export function Booking() {
                   </p>
                   <div className="flex gap-3">
                     {step > 1 && (
-                      <Button variant="outline" onClick={() => goTo(step - 1)} aria-label="Previous step">
+                      <Button variant="outline" onClick={() => goTo(neighbour(-1))} aria-label="Previous step">
                         <ArrowLeft className="h-4 w-4" /> <span className="max-[380px]:hidden">Back</span>
                       </Button>
                     )}
@@ -271,7 +269,7 @@ export function Booking() {
                     transition={{ duration: 0.8, ease: luxeEase }}
                   >
                     <Image
-                      src={service?.image ?? "https://images.unsplash.com/photo-1633681926035-ec1ac984418a?auto=format&fit=crop&w=1200&q=80"}
+                      src={service?.image || hero.image}
                       alt=""
                       fill
                       sizes="(max-width: 1024px) 100vw, 30vw"
@@ -326,9 +324,10 @@ function SummaryRow({ icon, label, value, extra }: { icon: React.ReactNode; labe
 }
 
 function StepTitle({ n, title, hint }: { n: number; title: string; hint?: string }) {
+  const solo = useContent().stylists.length === 1;
   return (
     <div className="mb-7">
-      <p className="font-serif text-sm text-gold italic">Step 0{n}</p>
+      <p className="font-serif text-sm text-gold italic">Step 0{visibleSteps(solo).findIndex((s) => s.id === n) + 1}</p>
       <h3 className="mt-1 font-serif text-3xl text-starlight sm:text-4xl">{title}</h3>
       {hint && <p className="mt-2 text-sm text-haze">{hint}</p>}
     </div>
@@ -383,7 +382,7 @@ function StepStylist({ value, onChange }: { value: string; onChange: (id: string
   return (
     <fieldset>
       <legend className="sr-only">Select a stylist</legend>
-      <StepTitle n={2} title="Choose your stylist" hint="Have a favourite? Choose them — or leave it with us." />
+      <StepTitle n={2} title="Choose your stylist" hint="Have a favourite? Choose them - or leave it with us." />
       <div className="grid gap-3 sm:grid-cols-2">
         {options.map((s) => {
           const selected = value === s.id;
@@ -490,7 +489,7 @@ function StepDateTime({
                   disabled={disabled}
                   onClick={() => onDate(iso)}
                   aria-pressed={selected}
-                  aria-label={`${formatDateLong(iso)}${closed ? " — closed" : ""}`}
+                  aria-label={`${formatDateLong(iso)}${closed ? " - closed" : ""}`}
                   className={cn(
                     "relative mx-auto flex aspect-square w-full max-w-11 items-center justify-center rounded-full text-sm transition-all duration-300",
                     selected && "bg-gold text-void shadow-lg shadow-gold/30",
@@ -622,8 +621,8 @@ function StepReview({ form, onEdit }: { form: BookingRequest; onEdit: (n: number
   const service = services.find((s) => s.id === form.serviceId);
   const stylist = stylists.find((s) => s.id === form.stylistId);
   const rows: { label: string; value: string; step: number }[] = [
-    { label: "Service", value: service ? `${service.name} · ${service.duration} · from ${money(service.price)}` : "—", step: 1 },
-    { label: "Stylist", value: stylist ? stylist.role : "Any available stylist", step: 2 },
+    { label: "Service", value: service ? `${service.name} · ${service.duration} · from ${money(service.price)}` : "-", step: 1 },
+    ...(stylists.length > 1 ? [{ label: "Stylist", value: stylist ? stylist.role : "Any available stylist", step: STYLIST_STEP }] : []),
     { label: "Date & time", value: `${formatDateLong(form.date)} at ${formatTime(form.time)}`, step: 3 },
     { label: "Name", value: form.name, step: 4 },
     { label: "Phone", value: form.phone, step: 4 },
@@ -673,7 +672,7 @@ function Confirmation({ result, form, onReset }: { result: BookingResult; form: 
       </h3>
       <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-lilac sm:text-base">
         {result.mode === "live"
-          ? "Your request has been sent to the salon. We'll confirm your appointment shortly — you can also message us on WhatsApp."
+          ? "Your request has been sent to the salon. We'll confirm your appointment shortly - you can also message us on WhatsApp."
           : "Your appointment is not booked yet. Send your request on WhatsApp and the salon will confirm availability with you."}
       </p>
 

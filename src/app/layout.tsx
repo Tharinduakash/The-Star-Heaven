@@ -20,7 +20,7 @@ const jost = Jost({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { brand } = (await getSiteContent()).settings;
-  const title = brand.tagline ? `${brand.name} — ${brand.tagline}` : brand.name;
+  const title = brand.tagline ? `${brand.name} - ${brand.tagline}` : brand.name;
   return {
     title,
     description: brand.description,

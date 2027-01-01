@@ -4,13 +4,14 @@ import { cardClass } from "@/admin/components/styles";
 import { requireAdmin } from "@/lib/server/auth";
 import { bookingCounts, listBookings } from "@/lib/server/bookings";
 import { sectionStatus } from "@/lib/server/content";
+import { reviewCounts } from "@/lib/server/reviews";
 import { formatTime } from "@/lib/booking";
 
 export const instant = false;
 
 export default async function Dashboard() {
   await requireAdmin();
-  const [counts, recent, status] = await Promise.all([bookingCounts(), listBookings({ status: "new", pageSize: 5 }), sectionStatus()]);
+  const [counts, recent, status, reviews] = await Promise.all([bookingCounts(), listBookings({ status: "new", pageSize: 5 }), sectionStatus(), reviewCounts()]);
 
   return (
     <div>
@@ -25,6 +26,16 @@ export default async function Dashboard() {
           </Link>
         ))}
       </div>
+
+      <Link
+        href="/admin/reviews"
+        className={`${cardClass} mt-4 flex flex-wrap items-center justify-between gap-3 transition hover:border-gold/40 ${reviews.pending ? "border-gold/50" : ""}`}
+      >
+        <span className="font-serif text-2xl">
+          {reviews.pending === 0 ? "No reviews waiting" : `${reviews.pending} review${reviews.pending === 1 ? "" : "s"} waiting for your approval`}
+        </span>
+        <span className="text-xs text-gold">{reviews.approved} published →</span>
+      </Link>
 
       <section className={`${cardClass} mt-8`}>
         <div className="flex items-center justify-between">

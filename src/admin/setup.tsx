@@ -10,7 +10,7 @@ export function SetupNotice() {
   const missing = [
     !process.env.DATABASE_URL && "DATABASE_URL (Postgres connection string)",
     !(process.env.DATA_ENCRYPTION_KEY && Buffer.from(process.env.DATA_ENCRYPTION_KEY, "base64").length === 32) &&
-      "DATA_ENCRYPTION_KEY (32 random bytes, base64 — run npm run keygen)",
+      "DATA_ENCRYPTION_KEY (32 random bytes, base64 - run npm run keygen)",
   ].filter(Boolean) as string[];
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">

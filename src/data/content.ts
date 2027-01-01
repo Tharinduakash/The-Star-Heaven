@@ -1,6 +1,6 @@
 /**
  * Site content. Prices, durations, stylists, reviews and FAQ answers
- * are PLACEHOLDERS — replace them with client-approved details.
+ * are PLACEHOLDERS - replace them with client-approved details.
  * Photos are Unsplash stock imagery chosen as visual direction;
  * swap in the salon's own photography before launch.
  */
@@ -37,7 +37,7 @@ export const services: Service[] = [
     id: "colour",
     name: "Hair Colouring",
     description:
-      "Rich, dimensional colour — from glossy brunettes to soft pastels — with bond-protecting care built in.",
+      "Rich, dimensional colour - from glossy brunettes to soft pastels - with bond-protecting care built in.",
     price: 9500,
     duration: "2 hrs",
     minutes: 120,
@@ -72,7 +72,7 @@ export const services: Service[] = [
     description:
       "Romantic updos, soft waves and veil-ready styling, with a trial session to perfect your look.",
     price: 25000,
-    duration: "2–3 hrs",
+    duration: "2-3 hrs",
     minutes: 150,
     image: unsplash("1582095133179-bfd08e2fc6b3"),
     alt: "Stylist pinning a sculpted bridal updo",
@@ -81,7 +81,7 @@ export const services: Service[] = [
     id: "blowout",
     name: "Blowouts",
     description:
-      "Smooth, voluminous, camera-ready hair — the perfect finish for an event or simply a good week.",
+      "Smooth, voluminous, camera-ready hair - the perfect finish for an event or simply a good week.",
     price: 3500,
     duration: "45 min",
     minutes: 45,
@@ -288,44 +288,14 @@ export type Stylist = {
 
 export const stylists: Stylist[] = [
   {
-    id: "st-1",
-    role: "Creative Director",
-    name: "Stylist name to be added",
-    specialization: "Precision cuts & restyles",
-    experience: "Experience — to be confirmed",
-    bio: "Leads the atelier's cutting philosophy: shapes that move naturally and look effortless long after you leave.",
-    image: unsplash("1580489944761-15a19d654956", 1000),
-    alt: "Smiling stylist with dark hair in a messy bun",
-  },
-  {
-    id: "st-2",
-    role: "Colour Director",
-    name: "Stylist name to be added",
-    specialization: "Balayage & colour correction",
-    experience: "Experience — to be confirmed",
-    bio: "A hand-painting specialist who builds soft, dimensional colour tailored to skin tone and lifestyle.",
-    image: unsplash("1531123897727-8f129e1688ce", 1000),
-    alt: "Portrait of an elegant stylist in a white collar",
-  },
-  {
-    id: "st-3",
-    role: "Bridal Artist",
-    name: "Stylist name to be added",
-    specialization: "Bridal & occasion hair",
-    experience: "Experience — to be confirmed",
-    bio: "Creates romantic, long-wearing bridal styles — from first trial to the final pin on the day.",
-    image: unsplash("1567532939604-b6b5b0db2604", 1000),
-    alt: "Smiling stylist with long dark hair",
-  },
-  {
-    id: "st-4",
-    role: "Treatment Specialist",
-    name: "Stylist name to be added",
-    specialization: "Scalp, repair & smoothing",
-    experience: "Experience — to be confirmed",
-    bio: "Focuses on hair health: diagnosing damage and designing restorative treatment plans that last.",
-    image: unsplash("1488426862026-3ee34a7d66df", 1000),
-    alt: "Portrait of a stylist with dark hair and a denim jacket",
+    id: "owner",
+    role: "Owner & Hair Stylist",
+    name: "",
+    specialization: "",
+    experience: "",
+    bio: "Every cut, colour and treatment is done personally by the owner, from the first consultation to the final finish.",
+    image: unsplash("1562322140-8baeececf3df", 1000),
+    alt: "Stylist blow-drying a client's hair in a bright salon",
   },
 ];
 
@@ -363,7 +333,7 @@ export const transformations: Transformation[] = [
     title: "Honey Blonde Lift",
     category: "Balayage",
     description:
-      "A soft, hand-painted lift from a flat base to warm honey ribbons — bright around the face, seamless at the root.",
+      "A soft, hand-painted lift from a flat base to warm honey ribbons - bright around the face, seamless at the root.",
     image: unsplash("1546961329-78bef0414d7c", 1400),
     alt: "Smiling woman with honey blonde waves",
     beforeFilter: "sepia(0.55) saturate(0.4) brightness(0.8) contrast(0.9)",
@@ -446,12 +416,12 @@ export type Testimonial = {
   rating: number;
 };
 
-/** SAMPLE REVIEWS — replace with real, client-approved customer reviews. */
+/** SAMPLE REVIEWS - replace with real, client-approved customer reviews. */
 export const testimonials: Testimonial[] = [
   {
     id: "r1",
     quote:
-      "Sample review — The consultation felt so personal. My balayage looks soft and natural, exactly what I asked for, and it's grown out beautifully.",
+      "Sample review - The consultation felt so personal. My balayage looks soft and natural, exactly what I asked for, and it's grown out beautifully.",
     name: "Sample client",
     service: "Balayage & Highlights",
     rating: 5,
@@ -459,7 +429,7 @@ export const testimonials: Testimonial[] = [
   {
     id: "r2",
     quote:
-      "Sample review — My bridal hair stayed perfect from the ceremony to the last dance. The trial made me feel completely confident on the day.",
+      "Sample review - My bridal hair stayed perfect from the ceremony to the last dance. The trial made me feel completely confident on the day.",
     name: "Sample client",
     service: "Bridal Hair Styling",
     rating: 5,
@@ -467,7 +437,7 @@ export const testimonials: Testimonial[] = [
   {
     id: "r3",
     quote:
-      "Sample review — The hair spa ritual is pure calm. My hair hasn't felt this soft and healthy in years, and the space is beautiful.",
+      "Sample review - The hair spa ritual is pure calm. My hair hasn't felt this soft and healthy in years, and the space is beautiful.",
     name: "Sample client",
     service: "Hair Spa & Care",
     rating: 5,
@@ -475,7 +445,7 @@ export const testimonials: Testimonial[] = [
   {
     id: "r4",
     quote:
-      "Sample review — I came in wanting a change and left with the best cut of my life. Thoughtful, precise and so easy to style at home.",
+      "Sample review - I came in wanting a change and left with the best cut of my life. Thoughtful, precise and so easy to style at home.",
     name: "Sample client",
     service: "Haircuts & Styling",
     rating: 5,
@@ -484,11 +454,11 @@ export const testimonials: Testimonial[] = [
 
 /* ───────────────────────── FAQ ───────────────────────── */
 
-/** Draft answers — confirm every policy with the salon before launch. */
+/** Draft answers - confirm every policy with the salon before launch. */
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How do I book an appointment?",
-    a: "Use the booking section on this page to choose your service, stylist, date and time, then send your request via WhatsApp. The salon will reply to confirm your appointment.",
+    a: "Use the booking section on this page to choose your service, date and time, then send your request via WhatsApp. The salon will reply to confirm your appointment.",
   },
   {
     q: "Do I need to book in advance?",
@@ -499,8 +469,8 @@ export const faqs: { q: string; a: string }[] = [
     a: "Haircuts and styling, colouring, balayage and highlights, restorative treatments, bridal styling, blowouts, extensions and hair spa rituals. See the Signature Services section for details.",
   },
   {
-    q: "Can I choose my preferred stylist?",
-    a: "Yes. Choose a stylist in the booking form, or select “Any available stylist” and we'll match you with the best expert for your service.",
+    q: "Who will do my hair?",
+    a: "The owner works with every client personally, from the first consultation to the final finish.",
   },
   {
     q: "What should I do if I need to reschedule?",

@@ -27,7 +27,7 @@ export const defaultContent: SiteContent = {
       { text: "& Unwind.", style: "soft" },
     ],
     subtitle:
-      "Cuts, colour, straightening and restorative keratin, Botox & protein treatments — for women and men, in a calm space under the stars.",
+      "Cuts, colour, straightening and restorative keratin, Botox & protein treatments - for women and men, in a calm space under the stars.",
     primaryButton: "Book Your Appointment",
     secondaryButton: "Explore Services",
     image: unsplash("1500917293891-ef795e70e1f6", 2000),
@@ -62,10 +62,10 @@ export const defaultContent: SiteContent = {
     title: "Where Beauty",
     accent: "Meets Artistry.",
     story:
-      "The Star Heaven is a unisex salon built on a simple belief: everyone deserves a place to shine and unwind. Great hair should feel as good as it looks. Our stylists blend editorial technique with genuine care, crafting cuts and colour that suit your features, your texture and the way you live.",
+      "The Star Heaven is a unisex salon built on a simple belief: everyone deserves a place to shine and unwind. Great hair should feel as good as it looks. The owner works with every client personally, creating cuts and colour that suit your features, your texture and the way you live.",
     quote: "Beauty begins the moment you decide to be yourself.",
     pillars: [
-      { title: "Consultation first", text: "Every visit starts with listening — your hair history, lifestyle and the feeling you want to leave with." },
+      { title: "Consultation first", text: "Every visit starts with listening - your hair history, lifestyle and the feeling you want to leave with." },
       { title: "Hair health always", text: "Bond-protecting colour, gentle techniques and treatments chosen to keep hair strong and luminous." },
       { title: "Quietly luxurious", text: "A calm, considered space where time slows down and every detail is designed for your comfort." },
     ],
@@ -74,6 +74,7 @@ export const defaultContent: SiteContent = {
       { src: unsplash("1521590832167-7bcbfaa6381f", 800), alt: "Blush salon chair in front of a styling mirror" },
       { src: unsplash("1516975080664-ed2fc6a32937", 800), alt: "Collection of soft beauty brushes in warm light" },
     ],
+    cutouts: false,
   },
 
   sections: {
@@ -89,14 +90,14 @@ export const defaultContent: SiteContent = {
       title: "The Hairstyle",
       accent: "Edit.",
       titleEnd: "",
-      intro: "Cuts, colour and treatments — a portfolio of looks to inspire your next appointment. Tap any image to view it in full.",
+      intro: "Cuts, colour and treatments - a portfolio of looks to inspire your next appointment. Tap any image to view it in full.",
     },
     experts: {
-      eyebrow: "Meet Our Experts",
+      eyebrow: "Meet the Owner",
       title: "The hands behind",
       accent: "your signature look.",
       titleEnd: "",
-      intro: "A small team of specialists, each devoted to one craft. Book with the expert who suits your style — or let us match you.",
+      intro: "You are looked after by the same person from start to finish.",
     },
     transformations: {
       eyebrow: "Before & After",
@@ -104,14 +105,14 @@ export const defaultContent: SiteContent = {
       accent: "beautifully told.",
       titleEnd: "",
       intro:
-        "Drag the slider to reveal the change. Every transformation starts with an honest consultation about what your hair can achieve — and how to keep it healthy.",
+        "Every transformation starts with an honest consultation about what your hair can achieve - and how to keep it healthy.",
     },
     packages: {
       eyebrow: "Beauty Packages",
       title: "Curated",
       accent: "experiences.",
       titleEnd: "",
-      intro: "Thoughtfully paired services for life's big moments — and the small ones that deserve a little luxury.",
+      intro: "Thoughtfully paired services for life's big moments - and the small ones that deserve a little luxury.",
     },
     reviews: { eyebrow: "Client Love", title: "", accent: "", titleEnd: "", intro: "" },
     booking: {
@@ -119,7 +120,7 @@ export const defaultContent: SiteContent = {
       title: "Book your",
       accent: "moment.",
       titleEnd: "",
-      intro: "Choose your service, stylist and preferred time. We'll confirm your appointment personally on WhatsApp.",
+      intro: "Choose your service and preferred time. We'll confirm your appointment personally on WhatsApp.",
     },
     faq: {
       eyebrow: "Good to Know",
@@ -129,7 +130,7 @@ export const defaultContent: SiteContent = {
       intro: "Everything you might want to know before your visit. Can't find what you're looking for? We're a message away.",
     },
     contact: { eyebrow: "Visit the Salon", title: "Come in,", accent: "slow down.", titleEnd: "", intro: "" },
-    footer: { eyebrow: "Your next chapter", title: "Ready for Your Next", accent: "Beautiful Transformation?", titleEnd: "", intro: "" },
+    footer: { eyebrow: "Your next chapter", title: "Ready for Your Next", accent: "Beautiful Transformation?", titleEnd: "", intro: "", image: "", imageAlt: "" },
   },
 
   services,
@@ -138,7 +139,7 @@ export const defaultContent: SiteContent = {
     items: gallery,
   },
   stylists,
-  transformations: transformations.map((t) => ({ ...t, beforeImage: "" })),
+  transformations: transformations.map((t) => ({ ...t, beforeImage: "", layout: "slider" as const })),
   packages,
   testimonials,
   faqs,

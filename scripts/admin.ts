@@ -56,7 +56,7 @@ async function confirmCode(secret: string) {
   for (let i = 0; i < 3; i++) {
     const code = await ask("3) Enter the 6-digit code your app shows now, to confirm: ");
     if (verifyTotp(code, secret, null) !== null) return;
-    console.log("   That code didn't match — check the time on your phone and try again.");
+    console.log("   That code didn't match - check the time on your phone and try again.");
   }
   throw new Error("Could not confirm the authenticator. Nothing was saved.");
 }

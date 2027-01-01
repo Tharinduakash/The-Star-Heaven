@@ -11,8 +11,11 @@ import { z } from "zod";
 
 /* ───────────── building blocks ───────────── */
 
-const str = (max: number) => z.string().trim().max(max);
-const req = (max: number) => z.string().trim().min(1, "Required").max(max);
+/** The site uses plain "-" everywhere, so long dashes typed or pasted anywhere are converted. */
+export const plainDashes = (s: string) => s.replace(/[\u2013\u2014]/g, "-");
+
+const str = (max: number) => z.string().trim().overwrite(plainDashes).max(max);
+const req = (max: number) => z.string().trim().overwrite(plainDashes).min(1, "Required").max(max);
 
 /** Lower-case slug used as a stable id (bookings and links refer to it). */
 export const idSchema = z
@@ -22,7 +25,7 @@ export const idSchema = z
   .max(48)
   .regex(/^[a-z0-9][a-z0-9-]*$/, "Use lower-case letters, numbers and dashes only");
 
-/** An image: an uploaded file (/uploads/…), a local file (/logo/…) or an https:// link. */
+/** An image: an uploaded file (/media/…), a local file (/logo/…) or an https:// link. */
 export const imageSchema = z
   .string()
   .trim()
@@ -121,7 +124,9 @@ export const aboutSchema = z.object({
   story: str(1200),
   quote: str(200),
   pillars: list(z.object({ title: req(60), text: str(240) }), 4),
-  images: list(z.object({ src: imageSchema, alt: str(160) }), 3),
+  images: list(z.object({ src: imageSchema, alt: str(160) }), 4),
+  /** The Our Story photos are people cut out of their background, shown without frames. */
+  cutouts: z.boolean().default(false),
 });
 
 /* ───────────── per-section headings ───────────── */
@@ -136,7 +141,12 @@ const headingSchema = z.object({
 export type SectionHeadingContent = z.infer<typeof headingSchema>;
 
 export const sectionKeys = ["services", "gallery", "experts", "transformations", "packages", "reviews", "booking", "faq", "contact", "footer"] as const;
-export const sectionsSchema = z.object(Object.fromEntries(sectionKeys.map((k) => [k, headingSchema])) as Record<(typeof sectionKeys)[number], typeof headingSchema>);
+/** The closing call-to-action can also show a person cut out of their background. */
+const closingSchema = headingSchema.extend({ image: imageSchema.default(""), imageAlt: str(160).default("") });
+export const sectionsSchema = z.object({
+  ...(Object.fromEntries(sectionKeys.map((k) => [k, headingSchema])) as Record<(typeof sectionKeys)[number], typeof headingSchema>),
+  footer: closingSchema,
+});
 
 /* ───────────── collections ───────────── */
 
@@ -194,6 +204,8 @@ export const transformationSchema = z.object({
   /** Optional real "before" photo; without one the after photo is shown with `beforeFilter`. */
   beforeImage: imageSchema,
   alt: str(160),
+  /** "slider" for two photos taken from the same position, "side" for different positions. */
+  layout: z.enum(["slider", "side"]).default("slider"),
   beforeFilter: str(120).refine((v) => /^[a-z0-9\s().%,-]*$/i.test(v), "Only CSS filter functions, e.g. saturate(0.6) brightness(0.9)"),
 });
 export const transformationsSchema = list(transformationSchema, 16).superRefine(uniqueIds);

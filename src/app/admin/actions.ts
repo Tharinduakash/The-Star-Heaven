@@ -7,10 +7,11 @@ import { contentSchemas, isContentKey } from "@/content/schema";
 import { changePassword, login, logout, requireAdmin, revokeOtherSessions } from "@/lib/server/auth";
 import { bookingStatuses, deleteBooking, purgeBookings, updateBooking } from "@/lib/server/bookings";
 import { CONTENT_TAG, saveSection } from "@/lib/server/content";
+import { approveReview, unpublishReview } from "@/lib/server/reviews";
 import { audit, clientIp, hashIp } from "@/lib/server/security";
 
 /**
- * Every action re-checks the admin session itself (requireAdmin) — Server
+ * Every action re-checks the admin session itself (requireAdmin) - Server
  * Actions are public POST endpoints, so the page around them is not a guard.
  * Inputs are validated with zod; errors never echo stored data.
  */
@@ -111,4 +112,20 @@ export async function purgeBookingsAction(_: FormState, form: FormData): Promise
   const n = await purgeBookings(days.data);
   await audit(admin.id, "booking.purged", { days: days.data, count: n }, hashIp(await clientIp()));
   return { ok: true, message: `${n} finished booking${n === 1 ? "" : "s"} permanently deleted.` };
+}
+
+/* ───────────── client reviews ───────────── */
+
+export async function reviewAction(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = z.object({ id: z.uuid(), action: z.enum(["approve", "hide", "delete"]) }).safeParse({ id: form.get("id"), action: form.get("action") });
+  if (!parsed.success) return { error: "Invalid request." };
+  const { id, action } = parsed.data;
+  if (action === "delete" && form.get("confirm") !== "DELETE") return { error: "Type DELETE to confirm." };
+
+  const found = action === "approve" ? await approveReview(id) : await unpublishReview(id, action);
+  if (!found) return { error: "That review no longer exists." };
+  await audit(admin.id, `review.${{ approve: "approved", hide: "hidden", delete: "deleted" }[action]}`, { review: id }, hashIp(await clientIp()));
+  updateTag(CONTENT_TAG);
+  return { ok: true };
 }

@@ -4,20 +4,20 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { navLinks } from "@/config/site";
-import { useSettings } from "./ContentContext";
+import { navLabel, navLinks } from "@/config/site";
+import { useContent, useSettings } from "./ContentContext";
 import { scrollToId, useBooking } from "./BookingContext";
 import { Button, cn, luxeEase } from "./ui";
 
 const observedIds = ["home", "about", "services", "hairstyles", "experts", "transformations", "packages", "reviews", "booking", "faq", "contact"];
 // Sections without their own nav link highlight the nearest related one.
-const navFor: Record<string, string> = { about: "home", transformations: "experts", packages: "experts", faq: "booking", contact: "booking" };
+const navFor: Record<string, string> = { about: "home", transformations: "hairstyles", packages: "experts", faq: "booking", contact: "booking" };
 
 export function Logo({ light = false, className }: { light?: boolean; className?: string }) {
   const site = useSettings();
   const words = site.brand.name.split(" ");
   return (
-    <a href="#home" className={cn("group flex items-center gap-3 leading-none", className)} aria-label={`${site.brand.name} — back to top`}>
+    <a href="#home" className={cn("group flex items-center gap-3 leading-none", className)} aria-label={`${site.brand.name} - back to top`}>
       {site.brand.emblem && <Image src={site.brand.emblem} alt="" width={256} height={262} unoptimized preload className="h-11 w-auto shrink-0 drop-shadow-[0_0_12px_rgb(220_183_111/0.45)] transition-transform duration-700 ease-luxe group-hover:scale-110 group-hover:rotate-[8deg]" />}
       <span className="flex flex-col">
         <span className={cn("font-serif text-[1.6rem] tracking-tight transition-colors", "text-starlight")}>
@@ -31,6 +31,7 @@ export function Logo({ light = false, className }: { light?: boolean; className?
 
 export function Navbar() {
   const { openBooking } = useBooking();
+  const team = useContent().stylists.length;
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
@@ -79,7 +80,7 @@ export function Navbar() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-luxe",
-          scrolled ? "border-b border-starlight/[0.07] bg-space/70 py-3 shadow-[0_10px_40px_-20px_rgb(127_98_255/0.5)] backdrop-blur-xl" : "py-5 lg:py-7",
+          scrolled ? "border-b border-starlight/[0.07] bg-space/70 py-3 shadow-[0_10px_40px_-20px_rgb(127_98_255/0.5)] backdrop-blur-xl" : "bg-gradient-to-b from-void/85 via-void/45 to-transparent py-5 lg:py-7",
         )}
       >
         <nav className="mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12" aria-label="Main">
@@ -94,10 +95,10 @@ export function Navbar() {
                   aria-current={active === l.id ? "true" : undefined}
                   className={cn(
                     "relative px-3.5 py-2 text-[0.7rem] font-medium tracking-[0.18em] uppercase transition-colors duration-300",
-                    active === l.id ? "text-starlight" : "text-haze hover:text-starlight",
+                    active === l.id ? "text-starlight" : "text-lilac hover:text-starlight",
                   )}
                 >
-                  {l.label}
+                  {navLabel(l, team)}
                   {active === l.id && (
                     <motion.span layoutId="nav-dot" className="absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-gold" />
                   )}
@@ -161,7 +162,7 @@ export function Navbar() {
                   <a href={`#${l.id}`} onClick={go(l.id)} className="group flex items-baseline gap-4 py-2">
                     <span className="eyebrow text-gold-light/70">0{i + 1}</span>
                     <span className={cn("display text-5xl transition-colors sm:text-6xl", active === l.id ? "text-gold-light italic" : "group-hover:text-gold-light")}>
-                      {l.label}
+                      {navLabel(l, team)}
                     </span>
                   </a>
                 </motion.li>

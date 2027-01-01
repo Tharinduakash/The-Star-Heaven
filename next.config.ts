@@ -45,8 +45,8 @@ const nextConfig: NextConfig = {
   },
   partialPrefetching: true,
   images: {
-    // Photography is served from Unsplash's CDN, which resizes on the fly.
-    // See src/lib/image-loader.ts when moving to the salon's own photos.
+    // Images live in the database as WebP at several widths (src/lib/server/media.ts);
+    // the loader picks the right one.
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
   },

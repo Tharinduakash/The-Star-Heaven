@@ -1,29 +1,17 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/server/auth";
-import { randomToken } from "@/lib/server/crypto";
+import { isAllowedImage, saveImage } from "@/lib/server/media";
 import { audit, clientIp, hashIp, isSameOrigin, rateLimit } from "@/lib/server/security";
 
 /**
  * Image upload for the admin panel. Signed-in admin only, same-origin only,
  * 5 MB max, and the file type is checked from its actual bytes (not the name
  * or the browser's claim). SVG is refused because it can carry scripts.
+ * Every image is converted to WebP and stored in the database.
  */
 const MAX_BYTES = 5 * 1024 * 1024;
 const noStore = { "Cache-Control": "no-store" };
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: noStore });
-
-function sniff(b: Buffer): { ext: string; type: string } | null {
-  if (b.length < 12) return null;
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
-  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { ext: "png", type: "image/png" };
-  if (b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") return { ext: "webp", type: "image/webp" };
-  if (b.toString("ascii", 4, 12) === "ftypavif") return { ext: "avif", type: "image/avif" };
-  if (b.toString("ascii", 0, 6) === "GIF87a" || b.toString("ascii", 0, 6) === "GIF89a") return { ext: "gif", type: "image/gif" };
-  return null;
-}
 
 export async function POST(req: Request) {
   if (!(await isSameOrigin())) return fail(403, "Forbidden");
@@ -44,25 +32,17 @@ export async function POST(req: Request) {
   if (file.size > MAX_BYTES) return fail(413, "Images must be 5 MB or smaller.");
 
   const bytes = Buffer.from(await file.arrayBuffer());
-  const kind = sniff(bytes);
-  if (!kind) return fail(415, "Only JPG, PNG, WebP, AVIF or GIF images are allowed.");
+  if (!isAllowedImage(bytes)) return fail(415, "Only JPG, PNG, WebP, AVIF or GIF images are allowed.");
 
-  const name = `${new Date().toISOString().slice(0, 10)}-${randomToken(9)}.${kind.ext}`;
-  let url: string;
-
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`uploads/${name}`, bytes, { access: "public", contentType: kind.type, addRandomSuffix: false });
-    url = blob.url;
-  } else if (process.env.NODE_ENV !== "production") {
-    // Local development only: save into /public/uploads.
-    const dir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, name), bytes);
-    url = `/uploads/${name}`;
-  } else {
-    return fail(503, "Image storage isn't set up. Connect Vercel Blob to this project.");
+  let saved;
+  try {
+    saved = await saveImage(bytes);
+  } catch (err) {
+    console.error("[upload] could not store image:", (err as Error).message);
+    return fail(422, "That image couldn't be processed. Try saving it again as a JPG or PNG.");
   }
+  const { url } = saved;
 
-  await audit(admin.id, "media.uploaded", { url, bytes: bytes.length }, hashIp(await clientIp()));
+  await audit(admin.id, "media.uploaded", { url, bytes: saved.bytes }, hashIp(await clientIp()));
   return NextResponse.json({ url }, { status: 201, headers: noStore });
 }

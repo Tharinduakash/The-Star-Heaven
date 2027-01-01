@@ -1,4 +1,4 @@
-# Admin panel — setup & security
+# Admin panel - setup & security
 
 The admin panel lives at **`/admin`**. The salon owner can sign in there to edit every
 section of the website and manage booking requests. It has a single owner account,
@@ -19,15 +19,29 @@ protected by a password **and** an authenticator-app code.
 
 Saving a section updates the public website straight away.
 
+### Client reviews
+
+Clients write a review with the "Write a review" button, or from a link ending in `/#leave-review`. They can add one photo of
+their hair before and up to three of the final look. Nothing is public until you open **Client reviews** and press
+**Approve and publish**. "Take off the website" hides a review again; deleting also removes its photos for good.
+Approved reviews with a before photo and a final-look photo also appear in Before & After.
+Sample reviews disappear as soon as there is a real one.
+
+### One owner, or a team
+
+With one person under **Our experts**, the site shows a full introduction and the booking form skips the stylist step.
+Add a second person and the team grid and the "choose your stylist" step come back by themselves.
+
 ## One-time setup on Vercel
 
 1. **Database.** In Vercel go to **Storage → Create → Neon (Postgres)** and connect it to this project.
    That adds `DATABASE_URL` to the project. Use the pooled connection string.
-2. **Image storage.** Go to **Storage → Create → Blob** and connect it. That adds `BLOB_READ_WRITE_TOKEN`.
+2. **Image storage.** Nothing to set up. Photos uploaded in the admin panel are converted to WebP and stored in the
+   same database, at several sizes. They are served from `/media/…`.
 3. **Encryption key.** Run `npm run keygen` on your computer. Add the printed `DATA_ENCRYPTION_KEY` in
    **Settings → Environment Variables**, for Production, Preview and Development.
    Keep a copy in a password manager. **If this key is lost, saved booking details can't be decrypted.**
-4. **Local copy of the settings.** Run `vercel env pull .env.local` (or copy the three values into `.env.local`).
+4. **Local copy of the settings.** Run `vercel env pull .env.local` (or copy the two values into `.env.local`).
    That file is git-ignored. Never commit it.
 5. **Create the tables and starter content** from your computer:
    ```bash

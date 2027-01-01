@@ -1,4 +1,4 @@
-# Salon Website — single-page premium salon site
+# Salon Website - single-page premium salon site
 
 Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion
 
@@ -27,8 +27,8 @@ sign-in and security. The files below are only the *starter content*, shown unti
 - Real brand name, address, phone, WhatsApp number (digits with country code), email, socials.
 - Google Maps: paste an "Embed a map" URL into `contact.mapEmbedUrl`.
 - Real prices/durations, stylist names, photos and bios, and genuine client reviews.
-- Replace the stock Unsplash photos with the salon's own photography (put files in `/public`
-  and use paths like `/gallery/balayage.jpg`; the loader in `src/lib/image-loader.ts` passes local paths through).
+- Replace the stock photos with the salon's own photography: upload them in the admin panel. Images are converted
+  to WebP and stored in the database (`media` tables), not in the project.
 - Before/after section: currently **illustrative** (same photo with a filter). Add real, consented pairs.
 - Confirm FAQ policies (booking, rescheduling).
 

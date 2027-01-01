@@ -14,6 +14,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/admin">) {
   const links = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/bookings", label: "Bookings" },
+    { href: "/admin/reviews", label: "Client reviews" },
     ...editorSections.map((s) => ({ href: `/admin/content/${s.key}`, label: s.label })),
     { href: "/admin/security", label: "Security" },
   ];

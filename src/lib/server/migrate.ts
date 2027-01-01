@@ -65,6 +65,44 @@ const statements = [
     ip_hash text
   )`,
   `create index if not exists audit_log_at_idx on audit_log(at desc)`,
+  // Website images as WebP, one row per stored width (see media.ts).
+  `create table if not exists media (
+    id text primary key,
+    width integer not null,
+    height integer not null,
+    created_at timestamptz not null default now()
+  )`,
+  `create table if not exists media_files (
+    media_id text not null references media(id) on delete cascade,
+    width integer not null,
+    data bytea not null,
+    primary key (media_id, width)
+  )`,
+  // Reviews sent in by clients. Nothing is public until the owner approves it.
+  `create table if not exists reviews (
+    id uuid primary key default gen_random_uuid(),
+    status text not null default 'pending' check (status in ('pending','approved','hidden')),
+    name text not null,
+    service text not null default '',
+    rating smallint not null check (rating between 1 and 5),
+    quote text not null,
+    consent_at timestamptz not null default now(),
+    ip_hash text,
+    created_at timestamptz not null default now(),
+    decided_at timestamptz
+  )`,
+  `create index if not exists reviews_status_idx on reviews(status, created_at desc)`,
+  // The photos stay in this private table; approving a review publishes a copy
+  // to `media`, and media_id is only set while that copy is public.
+  `create table if not exists review_photos (
+    id uuid primary key default gen_random_uuid(),
+    review_id uuid not null references reviews(id) on delete cascade,
+    kind text not null check (kind in ('before','after')),
+    position smallint not null default 0,
+    data bytea not null,
+    media_id text references media(id) on delete set null
+  )`,
+  `create index if not exists review_photos_review_idx on review_photos(review_id)`,
 ];
 
 export async function migrate(db: postgres.Sql) {

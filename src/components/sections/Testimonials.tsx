@@ -1,117 +1,149 @@
 "use client";
 
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, PenLine } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { PublicReview } from "@/lib/reviews";
 import { useContent } from "../ContentContext";
-import { Placeholder, Reveal, Stars, cn, luxeEase } from "../ui";
+import { ReviewForm } from "../ReviewForm";
+import { Button, HeadingText, Placeholder, Reveal, Stars, cn, luxeEase } from "../ui";
 
-export function Testimonials() {
+const SAMPLE = /^Sample review\s*[-\u2013\u2014]\s*/;
+/** Opens the review form straight away, for links the salon sends to clients. */
+const FORM_HASH = "#leave-review";
+
+export function Testimonials({ clientReviews }: { clientReviews: PublicReview[] }) {
   const { testimonials, sections } = useContent();
+  const h = sections.reviews;
+
+  // Real reviews first. Sample text disappears as soon as there is a real one.
+  const { reviews, samples } = useMemo(() => {
+    const typed = testimonials.map((t) => ({ ...t, sample: SAMPLE.test(t.quote), quote: t.quote.replace(SAMPLE, ""), date: "", before: "", after: [] as string[], fromClient: false }));
+    const real = [...clientReviews.map((r) => ({ ...r, sample: false })), ...typed.filter((t) => !t.sample)];
+    return real.length ? { reviews: real, samples: false } : { reviews: typed, samples: true };
+  }, [testimonials, clientReviews]);
+
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
   const [paused, setPaused] = useState(false);
-  const t = testimonials[index];
+  const [writing, setWriting] = useState(false);
+  const count = reviews.length;
+  const t = reviews[Math.min(index, count - 1)];
 
   const go = useCallback((d: number) => {
     setDir(d);
-    setIndex((i) => (i + d + testimonials.length) % testimonials.length);
-  }, [testimonials.length]);
+    setIndex((i) => (i + d + count) % count);
+  }, [count]);
 
   useEffect(() => {
-    if (paused || testimonials.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => go(1), 7000);
+    if (paused || writing || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => go(1), 8000);
     return () => clearInterval(id);
-  }, [paused, go, testimonials.length]);
+  }, [paused, writing, go, count]);
 
-  if (!t) return null;
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash !== FORM_HASH) return;
+      document.getElementById("reviews")?.scrollIntoView();
+      setWriting(true);
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+
+  const closeForm = () => {
+    setWriting(false);
+    if (window.location.hash === FORM_HASH) history.replaceState(null, "", "#reviews");
+  };
+
+  const photos = t ? [...(t.before ? [{ src: t.before, label: "Before" }] : []), ...t.after.map((src, i) => ({ src, label: t.before && i === 0 ? "After" : "" }))].slice(0, 3) : [];
+  const average = samples ? 0 : reviews.reduce((n, r) => n + r.rating, 0) / count;
 
   return (
-    <section id="reviews" className="relative overflow-hidden bg-gradient-to-b from-transparent via-cosmos/50 to-transparent py-24 sm:py-32 lg:py-40">
-      <span className="display pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 text-[18rem] leading-none text-nebula/70 select-none sm:text-[26rem]" aria-hidden>
-        “
-      </span>
+    <section id="reviews" className="relative overflow-hidden bg-gradient-to-b from-transparent via-void/70 to-transparent py-14 sm:py-32 lg:py-36">
       <div
-        className="relative mx-auto max-w-5xl px-5 text-center sm:px-8"
+        className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        <Reveal>
-          <p className="eyebrow flex items-center justify-center gap-3 text-gold">
-            <span className="h-px w-8 bg-current" aria-hidden />
-            {sections.reviews.eyebrow}
-            <span className="h-px w-8 bg-current" aria-hidden />
-          </p>
-          <div className="mt-5 flex justify-center">
-            <Placeholder>Sample reviews — replace with real client reviews</Placeholder>
-          </div>
-        </Reveal>
-
-        <div className="relative mt-10 grid min-h-[20rem] place-items-center sm:min-h-[17rem]" aria-live="polite" aria-roledescription="carousel">
-          <AnimatePresence mode="wait" custom={dir}>
-            <motion.figure
-              key={t.id}
-              className="flex flex-col items-center"
-              initial={{ opacity: 0, x: dir * 40, filter: "blur(6px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: dir * -40, filter: "blur(6px)" }}
-              transition={{ duration: 0.7, ease: luxeEase }}
-            >
-              <Stars rating={t.rating} />
-              <blockquote className="display mt-8 text-[1.75rem] leading-[1.2] text-starlight sm:text-4xl lg:text-[2.9rem]">
-                “{t.quote.replace(/^Sample review — /, "")}”
-              </blockquote>
-              <figcaption className="mt-8 flex items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cosmos font-serif text-lg text-gold italic ring-1 ring-gold/40" aria-hidden>
-                  {t.name.charAt(0)}
-                </span>
-                <span className="text-left">
-                  <span className="block font-serif text-xl text-starlight">{t.name}</span>
-                  <span className="eyebrow block text-[0.56rem] text-haze">{t.service}</span>
-                </span>
-              </figcaption>
-            </motion.figure>
-          </AnimatePresence>
+        <div className="flex flex-col gap-6 border-b border-starlight/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
+          <Reveal>
+            {h.title || h.accent ? (
+              <>
+                <p className="text-base text-gold">{h.eyebrow}</p>
+                <h2 className="display mt-3 text-[2.7rem] sm:text-6xl"><HeadingText h={h} /></h2>
+              </>
+            ) : (
+              <h2 className="display text-[2.7rem] sm:text-6xl">{h.eyebrow}</h2>
+            )}
+            {count >= 3 && !samples && (
+              <p className="mt-4 flex items-center gap-3 text-sm text-lilac">
+                <Stars rating={Math.round(average)} /> {average.toFixed(1)} from {count} reviews
+              </p>
+            )}
+            {samples && count > 0 && <Placeholder className="mt-4">Sample reviews until clients send their own</Placeholder>}
+          </Reveal>
+          <Reveal delay={0.1}>
+            <Button variant="outline" onClick={() => setWriting(true)}>
+              <PenLine className="h-4 w-4" strokeWidth={1.5} /> Write a review
+            </Button>
+          </Reveal>
         </div>
 
-        <div className="mt-12 flex items-center justify-center gap-6">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/20 text-starlight transition hover:bg-gold hover:text-void"
-            aria-label="Previous review"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div className="flex gap-2">
-            {testimonials.map((x, i) => (
-              <button
-                key={x.id}
-                type="button"
-                onClick={() => {
-                  setDir(i > index ? 1 : -1);
-                  setIndex(i);
-                }}
-                className="flex h-8 items-center"
-                aria-label={`Show review ${i + 1}`}
-                aria-current={i === index ? "true" : undefined}
+        {t && (
+          <div className="mt-12 grid min-h-[24rem] items-center sm:mt-16" aria-live={paused ? "polite" : "off"} aria-roledescription="carousel" aria-label="Client reviews">
+            <AnimatePresence mode="wait" custom={dir}>
+              <motion.figure
+                key={t.id}
+                className={cn("grid items-center gap-10 lg:gap-16", photos.length ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : "mx-auto max-w-4xl text-center")}
+                initial={{ opacity: 0, x: dir * 32 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: dir * -32 }}
+                transition={{ duration: 0.55, ease: luxeEase }}
               >
-                <span className={cn("block h-1 rounded-full transition-all duration-500", i === index ? "w-10 bg-gold" : "w-4 bg-starlight/20")} />
-              </button>
-            ))}
+                {photos.length > 0 && (
+                  <div className={cn("grid gap-2", photos.length === 2 && "grid-cols-2", photos.length === 3 && "grid-cols-3", photos.length === 1 && "max-w-sm")}>
+                    {photos.map((p) => (
+                      <div key={p.src} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-cosmos">
+                        <Image src={p.src} alt={`${p.label || "Final look"}, photo from ${t.name}`} fill sizes="(max-width: 1024px) 50vw, 22vw" className="object-cover" />
+                        {p.label && <span className="absolute bottom-3 left-3 rounded bg-void/75 px-2.5 py-1 text-xs text-starlight">{p.label}</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className={cn(!photos.length && "flex flex-col items-center")}>
+                  <Stars rating={t.rating} />
+                  <blockquote className={cn("mt-7 font-serif leading-[1.3] break-words whitespace-pre-line text-starlight", t.quote.length > 260 ? "text-xl sm:text-2xl" : "text-[1.7rem] sm:text-4xl")}>
+                    “{t.quote}”
+                  </blockquote>
+                  <figcaption className="mt-8">
+                    <span className="block text-lg text-gold-light">{t.name}</span>
+                    <span className="mt-1 block text-sm text-haze">{[t.service, t.date].filter(Boolean).join(" · ")}</span>
+                  </figcaption>
+                </div>
+              </motion.figure>
+            </AnimatePresence>
           </div>
-          <button
-            type="button"
-            onClick={() => go(1)}
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/20 text-starlight transition hover:bg-gold hover:text-void"
-            aria-label="Next review"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+        )}
+
+        {count > 1 && (
+          <div className="mt-12 flex items-center justify-center gap-6">
+            <button type="button" onClick={() => go(-1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/20 transition hover:border-gold hover:text-gold" aria-label="Previous review">
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <p className="min-w-16 text-center text-sm text-haze tabular-nums">{Math.min(index, count - 1) + 1} / {count}</p>
+            <button type="button" onClick={() => go(1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-starlight/20 transition hover:border-gold hover:text-gold" aria-label="Next review">
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
+
+      <ReviewForm open={writing} onClose={closeForm} />
     </section>
   );
 }

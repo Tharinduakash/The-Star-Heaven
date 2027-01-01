@@ -2,25 +2,25 @@
 
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { navLinks } from "@/config/site";
+import { navLabel, navLinks } from "@/config/site";
 import { useContent } from "../ContentContext";
-import { whatsappLink } from "@/lib/booking";
+import { isRealLink, whatsappLink } from "@/lib/booking";
 import { scrollToId, useBooking } from "../BookingContext";
 import { FacebookIcon, InstagramIcon } from "../icons";
 import { Logo } from "../Navbar";
-import { Button, HeadingText, Reveal } from "../ui";
+import { Button, HeadingText, Reveal, cn } from "../ui";
 
 export function Footer() {
   const { openBooking } = useBooking();
-  const { settings: site, sections } = useContent();
+  const { settings: site, sections, stylists } = useContent();
   const h = sections.footer;
 
   return (
     <footer className="grain relative overflow-hidden bg-[linear-gradient(to_bottom,transparent,rgb(5_4_14/0.9)_12rem)] text-starlight">
       <div className="nebula-cloud pointer-events-none absolute -top-20 left-1/3 h-[34rem] w-[44rem] animate-drift opacity-50" aria-hidden />
       {/* Final CTA */}
-      <div className="relative mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:px-12">
-        <div className="lg:col-span-8">
+      <div className={cn("relative mx-auto grid max-w-[1440px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12", h.image ? "pt-14 sm:pt-32 lg:gap-6 lg:pt-16" : "py-14 sm:py-32")}>
+        <div className={cn("relative z-10", h.image ? "lg:col-span-7 lg:py-24" : "lg:col-span-8")}>
           <Reveal>
             <p className="eyebrow text-gold-light">{h.eyebrow}</p>
           </Reveal>
@@ -43,7 +43,15 @@ export function Footer() {
             </a>
           </Reveal>
         </div>
-        <Reveal delay={0.2} className="order-first mx-auto w-full max-w-[15rem] lg:order-none lg:col-span-4 lg:max-w-none">
+        {h.image ? (
+          // Stands on the footer line; the hair fades out at the bottom and right instead of ending in a hard edge.
+          <Reveal delay={0.15} className="relative mx-auto w-full max-w-[24rem] self-end sm:max-w-[28rem] lg:col-span-5 lg:max-w-[36rem]">
+            <div className="nebula-cloud absolute inset-x-[-25%] top-[8%] bottom-[10%] opacity-70" aria-hidden />
+            <div className="relative aspect-[5/6] [mask-image:linear-gradient(to_bottom,#000_68%,transparent),linear-gradient(to_left,transparent,#000_12%)] [mask-composite:intersect]">
+              <Image src={h.image} alt={h.imageAlt} fill sizes="(max-width: 640px) 384px, 560px" className="object-contain object-bottom" />
+            </div>
+          </Reveal>
+        ) : <Reveal delay={0.2} className="order-first mx-auto w-full max-w-[15rem] lg:order-none lg:col-span-4 lg:max-w-none">
           <div className="relative ml-auto w-full max-w-sm">
             <div className="nebula-cloud absolute inset-[10%] animate-drift opacity-80" aria-hidden />
             {site.brand.logo && <Image
@@ -55,7 +63,7 @@ export function Footer() {
               className="relative h-auto w-full drop-shadow-[0_0_40px_rgb(220_183_111/0.35)] transition-transform duration-1000 ease-luxe hover:scale-[1.03]"
             />}
           </div>
-        </Reveal>
+        </Reveal>}
       </div>
 
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
@@ -64,12 +72,12 @@ export function Footer() {
             <Logo light />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-starlight/60">{site.brand.description}</p>
             <div className="mt-6 flex gap-3">
-              <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-11 w-11 items-center justify-center rounded-full border border-starlight/20 transition hover:bg-gold hover:text-void">
+              {isRealLink(site.social.instagram) && <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-11 w-11 items-center justify-center rounded-full border border-starlight/20 transition hover:bg-gold hover:text-void">
                 <InstagramIcon className="h-4 w-4" />
-              </a>
-              <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-11 w-11 items-center justify-center rounded-full border border-starlight/20 transition hover:bg-gold hover:text-void">
+              </a>}
+              {isRealLink(site.social.facebook) && <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-11 w-11 items-center justify-center rounded-full border border-starlight/20 transition hover:bg-gold hover:text-void">
                 <FacebookIcon className="h-4 w-4" />
-              </a>
+              </a>}
             </div>
           </div>
 
@@ -86,7 +94,7 @@ export function Footer() {
                     }}
                     className="transition hover:text-starlight"
                   >
-                    {l.label}
+                    {navLabel(l, stylists.length)}
                   </a>
                 </li>
               ))}
@@ -97,13 +105,13 @@ export function Footer() {
             <p className="eyebrow text-gold-light">Contact</p>
             <ul className="mt-5 space-y-3 text-sm text-starlight/70">
               <li>{site.contact.address}</li>
-              <li>{site.contact.phone || "Phone — to be added"}</li>
+              {site.contact.phone && <li>{site.contact.phone}</li>}
               <li>
                 <a href={whatsappLink(site, `Hello ${site.brand.name}!`)} target="_blank" rel="noopener noreferrer" className="transition hover:text-starlight">
                   WhatsApp us
                 </a>
               </li>
-              <li>{site.contact.email || "Email — to be added"}</li>
+              {site.contact.email && <li>{site.contact.email}</li>}
             </ul>
           </div>
         </div>

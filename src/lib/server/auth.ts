@@ -8,7 +8,7 @@ import { audit, clientIp, hashIp, rateLimit } from "./security";
 import { normaliseRecoveryCode, verifyTotp } from "./totp";
 
 /**
- * Admin authentication — one owner account, password + authenticator code.
+ * Admin authentication - one owner account, password + authenticator code.
  *
  * - Sessions are random 256-bit tokens; only their SHA-256 is stored, so a
  *   database leak cannot be replayed as a login.

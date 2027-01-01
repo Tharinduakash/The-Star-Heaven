@@ -89,10 +89,44 @@ export function openingHoursList(settings: Settings) {
   return [1, 2, 3, 4, 5, 6, 0].map((d) => {
     const h = settings.hours[d];
     return {
+      index: d,
       day: dayNames[d],
-      hours: h.closed ? "Closed" : `${formatTime(h.open)} – ${formatTime(h.close)}`,
+      hours: h.closed ? "Closed" : `${formatTime(h.open)} - ${formatTime(h.close)}`,
     };
   });
+}
+
+/** The salon's own time zone, so "open now" is right wherever the visitor is. */
+export const SALON_TIME_ZONE = "Asia/Colombo";
+
+/** Whether the salon is open at `now`, with a short label such as "Open until 7:00 PM". */
+export function openStatus(settings: Settings, now: Date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: SALON_TIME_ZONE, weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  );
+  const today = dayNames.indexOf(parts.weekday);
+  const mins = Number(parts.hour) * 60 + Number(parts.minute);
+  const h = settings.hours[today];
+  if (!h.closed && mins >= toMinutes(h.open) && mins < toMinutes(h.close)) return { open: true, today, label: `Open until ${formatTime(h.close)}` };
+  if (!h.closed && mins < toMinutes(h.open)) return { open: false, today, label: `Opens today at ${formatTime(h.open)}` };
+  for (let i = 1; i <= 7; i++) {
+    const d = (today + i) % 7;
+    const next = settings.hours[d];
+    if (!next.closed) return { open: false, today, label: `Opens ${i === 1 ? "tomorrow" : dayNames[d]} at ${formatTime(next.open)}` };
+  }
+  return { open: false, today, label: "Closed" };
+}
+
+/** False for empty links and bare home pages such as https://instagram.com, which lead nowhere useful. */
+export function isRealLink(url: string) {
+  try {
+    const u = new URL(url);
+    return u.pathname.length > 1 || u.search.length > 1;
+  } catch {
+    return false;
+  }
 }
 
 /* ───────────── Validation ───────────── */
@@ -129,7 +163,7 @@ export function bookingMessage(
   const lines = [
     `Hello ${settings.brand.name}! I'd like to request an appointment.`,
     "",
-    `• Service: ${service?.name ?? "—"}`,
+    `• Service: ${service?.name ?? "-"}`,
     `• Stylist: ${stylist ? stylist.role : "Any available stylist"}`,
     `• Date: ${formatDateLong(r.date)}`,
     `• Time: ${formatTime(r.time)}`,

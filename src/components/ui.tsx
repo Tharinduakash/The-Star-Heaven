@@ -71,41 +71,18 @@ export function ClipReveal({
   );
 }
 
-export function SectionHeading({
-  eyebrow,
-  title,
-  intro,
-  align = "left",
-  dark = false,
-  className,
-}: {
-  eyebrow: string;
-  title: ReactNode;
-  intro?: ReactNode;
-  align?: "left" | "center";
-  dark?: boolean;
-  className?: string;
-}) {
+/** Section title: a quiet gold line of text, the headline, then an optional introduction. */
+export function Title({ eyebrow, h, intro }: { eyebrow?: string; h: Pick<SectionHeadingContent, "title" | "accent" | "titleEnd">; intro?: string }) {
   return (
-    <div className={cn(align === "center" && "mx-auto text-center", "max-w-3xl", className)}>
-      <Reveal>
-        <p className={cn("eyebrow flex items-center gap-3", dark ? "text-gold-light" : "text-gold", align === "center" && "justify-center")}>
-          <span className="h-px w-8 bg-current" aria-hidden />
-          {eyebrow}
-          {align === "center" && <span className="h-px w-8 bg-current" aria-hidden />}
-        </p>
-      </Reveal>
-      <Reveal delay={0.08}>
-        <h2 className={cn("display mt-5 text-[2.6rem] sm:text-6xl lg:text-7xl", dark ? "text-starlight" : "text-starlight")}>{title}</h2>
-      </Reveal>
-      {intro && (
-        <Reveal delay={0.16}>
-          <p className={cn("mt-6 text-base leading-relaxed sm:text-lg", dark ? "text-starlight/70" : "text-lilac", align === "center" && "mx-auto max-w-xl")}>
-            {intro}
-          </p>
-        </Reveal>
+    <Reveal className="max-w-3xl">
+      {eyebrow && <p className="text-base text-gold">{eyebrow}</p>}
+      {(h.title || h.accent) && (
+        <h2 className="display mt-3 text-[2.7rem] text-balance text-starlight sm:text-6xl">
+          <HeadingText h={h} />
+        </h2>
       )}
-    </div>
+      {intro && <p className="mt-6 max-w-xl text-base leading-relaxed text-lilac sm:text-lg">{intro}</p>}
+    </Reveal>
   );
 }
 
@@ -141,6 +118,21 @@ export function Button({
     <button type="button" className={buttonClasses({ variant, size, className })} {...rest}>
       {children}
     </button>
+  );
+}
+
+/**
+ * Dark hover for photos: the picture deepens and a fine gold line appears.
+ * Put both inside a `group`; the photo itself gets `photoHover`.
+ */
+export const photoHover = "object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]";
+export function PhotoVeil({ caption = true }: { caption?: boolean }) {
+  return (
+    <>
+      {caption && <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void/85 via-void/15 to-transparent" />}
+      <span className="pointer-events-none absolute inset-0 bg-void/65 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+      <span className="pointer-events-none absolute inset-3 rounded-[inherit] border border-gold/60 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+    </>
   );
 }
 

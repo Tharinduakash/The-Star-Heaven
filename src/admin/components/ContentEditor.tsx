@@ -63,7 +63,7 @@ export function ContentEditor({
       try {
         res = await saveContentAction(sectionKey, payload);
       } catch {
-        setMessage({ kind: "error", text: "Couldn't save — check your connection, or sign in again." });
+        setMessage({ kind: "error", text: "Couldn't save - check your connection, or sign in again." });
         return;
       }
       if (res.ok) {
@@ -368,7 +368,7 @@ function HoursField({ label, help, value, onChange, path, ctx }: { label: string
               ) : (
                 <span className="flex items-center gap-2">
                   <input type="time" aria-label={`${dayNames[i]} opens`} value={String(d.open)} onChange={(e) => set(i, { open: e.target.value })} className={`${inputClass} max-w-32 py-1.5`} />
-                  –
+                  -
                   <input type="time" aria-label={`${dayNames[i]} closes`} value={String(d.close)} onChange={(e) => set(i, { close: e.target.value })} className={`${inputClass} max-w-32 py-1.5`} />
                 </span>
               )}

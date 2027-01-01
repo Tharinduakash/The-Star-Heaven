@@ -1,122 +1,117 @@
 "use client";
 
 import Image from "next/image";
-import { animate, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
 import { useContent } from "../ContentContext";
-import { ClipReveal, Placeholder, Reveal } from "../ui";
+import { ClipReveal, Placeholder, Reveal, Title, cn } from "../ui";
 
-function Counter({ value, suffix }: { value: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const reduce = useReducedMotion();
-  const [n, setN] = useState(0);
+type Photo = { src: string; alt: string };
 
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const controls = animate(0, value, { duration: 2.2, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setN(Math.round(v)) });
-    return () => controls.stop();
-  }, [inView, value, reduce]);
+/** Where each person stands, from back to front. Everyone overlaps the right side of the person behind, so all faces stay clear. */
+const standing: Record<number, { box: string; people: string[] }> = {
+  1: { box: "max-w-[28rem] aspect-[6/11]", people: ["left-0 h-full w-full"] },
+  2: { box: "max-w-[40rem] aspect-[7/8]", people: ["left-0 h-[94%] w-[60%]", "right-0 h-full w-[64%]"] },
+  3: { box: "max-w-[46rem] aspect-[8/7]", people: ["left-0 h-[93%] w-[49%]", "left-[25.5%] h-[96%] w-[49%]", "right-0 h-full w-[49%]"] },
+};
 
+/** People cut out of their background, standing together in front of a soft glow. They fade out at the bottom. */
+function Cutouts({ people }: { people: Photo[] }) {
+  const { box, people: places } = standing[people.length];
   return (
-    <span ref={ref} aria-label={`${value.toLocaleString("en-US")}${suffix}`}>
-      <span aria-hidden>
-        {(reduce && inView ? value : n).toLocaleString("en-US")}
-        <span className="text-gold">{suffix}</span>
-      </span>
-    </span>
+    <div className={cn("relative mx-auto w-full self-center max-sm:-mx-4 max-sm:w-auto", people.length > 2 ? "lg:col-span-7" : "lg:col-span-6")}>
+      <div className="nebula-cloud absolute inset-x-[-12%] top-[6%] bottom-[4%] opacity-70" aria-hidden />
+      <div className={cn("relative mx-auto [mask-image:linear-gradient(to_bottom,#000_76%,transparent)]", box)}>
+        {people.map((p, i) => (
+          <Reveal
+            key={p.src}
+            delay={i * 0.15}
+            className={cn(
+              "absolute bottom-0",
+              places[i],
+              i < people.length - 1 ? "[mask-image:linear-gradient(to_left,transparent,#000_22%)]" : "[mask-image:linear-gradient(to_left,transparent,#000_5%)]",
+            )}
+          >
+            <Image src={p.src} alt={p.alt} fill sizes="(max-width: 1024px) 60vw, 400px" className="object-contain object-bottom" />
+          </Reveal>
+        ))}
+      </div>
+    </div>
   );
-}
-
-function CollageImage({ src, alt, sizes }: { src?: string; alt?: string; sizes: string }) {
-  return src ? <Image src={src} alt={alt ?? ""} fill sizes={sizes} className="object-cover" /> : <div className="absolute inset-0 bg-cosmos" />;
 }
 
 export function Intro() {
   const { about, settings } = useContent();
-  const [a, b, c] = about.images;
+  // The first photo (the salon itself) is shown in "Visit the salon".
+  const photos = about.images.filter((p) => p.src);
+  const story = photos.length > 2 ? photos.slice(1) : photos;
+  const [main, second] = story;
+  const trio = about.cutouts && story.length > 2;
+
   return (
-    <section id="about" className="relative overflow-hidden py-24 sm:py-32 lg:py-40">
-      <div className="nebula-cloud pointer-events-none absolute top-1/3 -right-40 h-[30rem] w-[30rem] animate-drift opacity-50" aria-hidden />
-      <div className="mx-auto grid max-w-[1440px] gap-16 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
-        {/* Collage */}
-        <div className="relative lg:col-span-6">
-          <div className="grid grid-cols-12 gap-3 sm:gap-5">
-            <ClipReveal className="col-span-7 overflow-hidden rounded-t-[999px] rounded-b-3xl">
-              <div className="relative aspect-[3/4.4]">
-                <CollageImage src={a?.src} alt={a?.alt} sizes="(max-width: 1024px) 58vw, 30vw" />
-              </div>
-            </ClipReveal>
-            <div className="col-span-5 flex flex-col gap-3 pt-16 sm:gap-5 sm:pt-24">
-              <ClipReveal delay={0.15} className="overflow-hidden rounded-3xl">
-                <div className="relative aspect-square">
-                  <CollageImage src={b?.src} alt={b?.alt} sizes="(max-width: 1024px) 40vw, 20vw" />
-                </div>
-              </ClipReveal>
-              <ClipReveal delay={0.3} className="overflow-hidden rounded-3xl">
-                <div className="relative aspect-[4/5]">
-                  <CollageImage src={c?.src} alt={c?.alt} sizes="(max-width: 1024px) 40vw, 20vw" />
-                </div>
-              </ClipReveal>
-            </div>
-          </div>
-          {about.quote && (
-            <Reveal delay={0.4} className="absolute -bottom-8 left-4 max-w-[15rem] glass rounded-2xl p-5 shadow-2xl shadow-violet/20 sm:left-10 sm:p-6">
-              <p className="font-serif text-xl leading-snug text-starlight italic sm:text-2xl">“{about.quote}”</p>
+    <section id="about" className="relative overflow-x-clip pt-8 pb-14 sm:py-32 lg:py-36">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="grid gap-8 sm:gap-14 lg:grid-cols-12 lg:gap-10">
+          <div className={cn("flex flex-col justify-center", trio ? "lg:col-span-5" : "lg:col-span-6 lg:pr-8")}>
+            <Title eyebrow={about.eyebrow} h={{ title: about.title, accent: about.accent, titleEnd: "" }} />
+            <Reveal delay={0.1}>
+              <p className="mt-8 max-w-xl text-lg leading-relaxed whitespace-pre-line text-lilac">{about.story}</p>
             </Reveal>
-          )}
-        </div>
+            {about.quote && (
+              <Reveal delay={0.15}>
+                <p className="mt-10 max-w-md font-serif text-2xl leading-snug text-gold-light italic sm:text-3xl">“{about.quote}”</p>
+              </Reveal>
+            )}
+          </div>
 
-        {/* Story */}
-        <div className="flex flex-col justify-center lg:col-span-5 lg:col-start-8">
-          <Reveal>
-            <p className="eyebrow flex items-center gap-3 text-gold">
-              <span className="h-px w-8 bg-current" aria-hidden />
-              {about.eyebrow}
-            </p>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <h2 className="display mt-5 text-[2.6rem] text-starlight sm:text-6xl lg:text-[4.4rem]">
-              {about.title} <br />
-              <em className="font-light text-gold-shimmer">{about.accent}</em>
-            </h2>
-          </Reveal>
-          <Reveal delay={0.16}>
-            <p className="mt-7 text-base leading-relaxed whitespace-pre-line text-lilac sm:text-lg">{about.story}</p>
-          </Reveal>
-
-          {about.pillars.length > 0 && (
-            <div className="mt-10 space-y-6 border-t border-starlight/10 pt-8">
-              {about.pillars.map((p, i) => (
-                <Reveal key={i} delay={0.1 * i} className="flex gap-5">
-                  <span className="font-serif text-sm text-gold italic">0{i + 1}</span>
-                  <div>
-                    <h3 className="font-serif text-2xl text-starlight">{p.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-haze">{p.text}</p>
+          {about.cutouts && main ? (
+            <Cutouts people={story.slice(0, 3)} />
+          ) : (
+            <div className="grid grid-cols-12 items-end gap-3 sm:gap-5 lg:col-span-6">
+              {main && (
+                <ClipReveal className={second ? "col-span-7" : "col-span-12"}>
+                  <div className="relative aspect-[3/4.4] overflow-hidden rounded-lg bg-cosmos">
+                    <Image src={main.src} alt={main.alt} fill sizes="(max-width: 1024px) 58vw, 30vw" className="object-cover" />
                   </div>
-                </Reveal>
-              ))}
+                </ClipReveal>
+              )}
+              {second && (
+                <ClipReveal delay={0.15} className="col-span-5">
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-cosmos">
+                    <Image src={second.src} alt={second.alt} fill sizes="(max-width: 1024px) 40vw, 21vw" className="object-cover" />
+                  </div>
+                </ClipReveal>
+              )}
             </div>
           )}
         </div>
-      </div>
 
-      {/* Stats */}
-      {settings.stats.length > 0 && (
-        <div className="mx-auto mt-28 max-w-[1440px] px-5 sm:px-8 lg:mt-36 lg:px-12">
-          <div className="relative grid grid-cols-1 divide-y divide-starlight/10 border-y border-starlight/10 sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-y-0">
-            {settings.stats.map((s, i) => (
-              <Reveal key={i} delay={i * 0.1} className="flex flex-col items-center py-10 text-center sm:py-12">
-                <p className="display text-6xl text-starlight lg:text-7xl">
-                  <Counter value={s.value} suffix={s.suffix} />
-                </p>
-                <p className="eyebrow mt-4 text-haze">{s.label}</p>
+        {about.pillars.length > 0 && (
+          <ul className="mt-8 grid gap-7 border-t border-starlight/10 pt-8 sm:mt-20 sm:gap-10 sm:pt-10 sm:auto-cols-fr sm:grid-flow-col lg:mt-28 lg:gap-14">
+            {about.pillars.map((p, i) => (
+              <Reveal as="li" key={i} delay={0.08 * i}>
+                <h3 className="font-serif text-2xl text-starlight sm:text-3xl">{p.title}</h3>
+                <p className="mt-3 max-w-sm text-base leading-relaxed text-haze">{p.text}</p>
               </Reveal>
             ))}
-            <Placeholder className="absolute -top-3 left-1/2 -translate-x-1/2">Sample figures</Placeholder>
+          </ul>
+        )}
+
+        {settings.stats.length > 0 && (
+          <div className="mt-10 border-t sm:mt-16 border-starlight/10 pt-8 lg:mt-20">
+            <dl className="flex flex-wrap gap-x-14 gap-y-5">
+              {settings.stats.map((s, i) => (
+                <div key={i} className="flex flex-row-reverse items-baseline gap-3">
+                  <dt className="text-base text-haze">{s.label}</dt>
+                  <dd className="font-serif text-4xl text-gold-light tabular-nums">
+                    {s.value.toLocaleString("en-US")}
+                    {s.suffix}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <Placeholder className="mt-5">Sample figures</Placeholder>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

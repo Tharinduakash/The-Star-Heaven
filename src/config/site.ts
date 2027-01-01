@@ -13,7 +13,7 @@ export const defaultSettings: Settings = {
     name: "The Star Heaven",
     tagline: "Unisex Salon",
     description:
-      "Your sanctuary to shine & unwind — a unisex salon for cuts, colour, straightening and restorative hair & scalp treatments.",
+      "Your sanctuary to shine & unwind - a unisex salon for cuts, colour, straightening and restorative hair & scalp treatments.",
     /** Logo files in /public/logo (WebP, transparent). */
     logo: "/logo/the-star-heaven-logo.webp",
     emblem: "/logo/the-star-heaven-emblem.webp",
@@ -25,9 +25,9 @@ export const defaultSettings: Settings = {
   currency: "LKR",
 
   contact: {
-    address: "Salon address — to be confirmed",
+    address: "Salon address - to be confirmed",
     phone: "0777 363 007",
-    whatsapp: "94777363007", // digits only, with country code — confirm this number takes WhatsApp
+    whatsapp: "94777363007", // digits only, with country code - confirm this number takes WhatsApp
     email: "",
     mapEmbedUrl: "",
     mapLink: "https://maps.google.com",
@@ -57,11 +57,11 @@ export const defaultSettings: Settings = {
     minLeadMinutes: 60,
   },
 
-  /** Sample figures — replace with the salon's real numbers. */
+  /** Sample figures - replace with the salon's real numbers. */
   stats: [
     { value: 12, suffix: "+", label: "Years of artistry" },
     { value: 4800, suffix: "+", label: "Happy clients" },
-    { value: 9, suffix: "", label: "Expert stylists" },
+    { value: 1, suffix: "", label: "Dedicated owner-stylist" },
   ],
 };
 
@@ -73,6 +73,10 @@ export const navLinks = [
   { id: "reviews", label: "Reviews" },
   { id: "booking", label: "Booking" },
 ] as const;
+
+/** One person working at the salon is "The Stylist", a team is "Our Experts". */
+export const navLabel = (link: (typeof navLinks)[number], teamSize: number) =>
+  link.id === "experts" && teamSize === 1 ? "The Stylist" : link.label;
 
 export const dayNames = [
   "Sunday",

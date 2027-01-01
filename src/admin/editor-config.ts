@@ -24,7 +24,7 @@ export type EditorSection = {
   fields: Field[];
 };
 
-const heading = (key: string, label: string): Field => ({
+const heading = (key: string, label: string, extra: Field[] = []): Field => ({
   type: "group",
   key,
   label,
@@ -34,6 +34,7 @@ const heading = (key: string, label: string): Field => ({
     { type: "text", key: "accent", label: "Gold italic words", help: "Shown in shimmering gold after the title." },
     { type: "text", key: "titleEnd", label: "Words after the gold part" },
     { type: "textarea", key: "intro", label: "Intro text", rows: 3 },
+    ...extra,
   ],
 });
 
@@ -144,15 +145,8 @@ export const editorSections: EditorSection[] = [
       { type: "text", key: "secondaryButton", label: "Outline button text" },
       { type: "image", key: "image", label: "Main photo" },
       { type: "text", key: "imageAlt", label: "Main photo description" },
-      { type: "image", key: "insetImage", label: "Small photo" },
-      { type: "text", key: "insetAlt", label: "Small photo description" },
-      { type: "strings", key: "avatars", label: "Round client photos", max: 3, itemLabel: "Photo", image: true },
-      { type: "text", key: "noteTitle", label: "Note beside photos (title)" },
-      { type: "text", key: "noteText", label: "Note beside photos (text)" },
-      { type: "text", key: "badgeText", label: "Spinning badge text", help: "Keep it short (about 30 characters) so it fits the circle." },
-      { type: "text", key: "captionLeft", label: "Caption under photo (left)" },
-      { type: "text", key: "captionRight", label: "Caption under photo (right)" },
-      { type: "text", key: "sideText", label: "Vertical side text (large screens)" },
+      { type: "text", key: "noteTitle", label: "Note under the headline (title)" },
+      { type: "text", key: "noteText", label: "Note under the headline (text)" },
       { type: "strings", key: "marquee", label: "Scrolling band words", max: 16, itemLabel: "Word" },
     ],
   },
@@ -181,15 +175,16 @@ export const editorSections: EditorSection[] = [
       {
         type: "list",
         key: "images",
-        label: "Collage photos (first one is also used in Contact)",
+        label: "Photos (first: the salon, shown in Visit the Salon; the others: Our Story)",
         titleKey: "alt",
-        max: 3,
+        max: 4,
         newItem: () => ({ src: "", alt: "" }),
         fields: [
           { type: "image", key: "src", label: "Photo" },
           { type: "text", key: "alt", label: "Photo description" },
         ],
       },
+      { type: "toggle", key: "cutouts", label: "Our Story photos are cut-outs", help: "On: up to three people with a transparent background (PNG or WebP) stand together without frames, the last one in front. Off: two normal photos in frames." },
     ],
   },
   {
@@ -206,7 +201,10 @@ export const editorSections: EditorSection[] = [
       heading("booking", "Booking"),
       heading("faq", "FAQ"),
       heading("contact", "Contact"),
-      heading("footer", "Footer call-to-action"),
+      heading("footer", "Footer call-to-action", [
+        { type: "image", key: "image", label: "Cut-out photo", help: "A person with a transparent background (PNG or WebP). Leave empty to show the logo." },
+        { type: "text", key: "imageAlt", label: "Photo description" },
+      ]),
     ],
   },
   {
@@ -315,7 +313,7 @@ export const editorSections: EditorSection[] = [
         label: "Transformations",
         titleKey: "title",
         max: 16,
-        newItem: () => ({ id: slug(), title: "New transformation", category: "", description: "", image: "", beforeImage: "", alt: "", beforeFilter: "" }),
+        newItem: () => ({ id: slug(), title: "New transformation", category: "", description: "", image: "", beforeImage: "", layout: "side", alt: "", beforeFilter: "" }),
         fields: [
           { type: "text", key: "title", label: "Title" },
           { type: "text", key: "category", label: "Category label" },
@@ -323,6 +321,15 @@ export const editorSections: EditorSection[] = [
           { type: "image", key: "image", label: "After photo" },
           { type: "image", key: "beforeImage", label: "Before photo", help: "Optional. Without it, the after photo is shown with a filter (illustrative only)." },
           { type: "text", key: "alt", label: "Photo description" },
+          {
+            type: "select",
+            key: "layout",
+            label: "How to show the photos",
+            options: [
+              { value: "side", label: "Side by side (best for most photos)" },
+              { value: "slider", label: "Drag slider (both photos taken from the same position)" },
+            ],
+          },
           { type: "text", key: "beforeFilter", label: "Illustrative filter (if no before photo)", placeholder: "saturate(0.5) brightness(0.9)" },
           idField,
         ],
@@ -356,8 +363,8 @@ export const editorSections: EditorSection[] = [
   },
   {
     key: "testimonials",
-    label: "Reviews",
-    description: "Client reviews in the carousel. Only publish genuine reviews, with permission.",
+    label: "Reviews you add",
+    description: "Reviews you type in yourself, for example from WhatsApp or Google. Reviews sent through the website are under Client reviews. Only publish genuine reviews, with permission.",
     isList: true,
     fields: [
       {
@@ -371,7 +378,7 @@ export const editorSections: EditorSection[] = [
           { type: "textarea", key: "quote", label: "Review", rows: 4 },
           { type: "text", key: "name", label: "Client name (as they agreed to be shown)" },
           { type: "text", key: "service", label: "Service" },
-          { type: "number", key: "rating", label: "Stars (1–5)", min: 1, max: 5 },
+          { type: "number", key: "rating", label: "Stars (1-5)", min: 1, max: 5 },
           idField,
         ],
       },

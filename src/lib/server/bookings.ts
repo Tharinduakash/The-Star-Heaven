@@ -85,7 +85,7 @@ function toRecord(r: Row): BookingRecord {
   try {
     personal = JSON.parse(decrypt(r.payload_enc, "booking"));
   } catch {
-    console.error(`[bookings] could not decrypt ${r.reference} — was DATA_ENCRYPTION_KEY changed?`);
+    console.error(`[bookings] could not decrypt ${r.reference} - was DATA_ENCRYPTION_KEY changed?`);
   }
   let adminNote = "";
   try {
